@@ -534,9 +534,9 @@
                       dflatdT      = dflatndTsfc_f (i,j,:,iblk), &
                       faero_atm    = faero_atm   (i,j,1:n_aero,iblk), &
                       faero_ocn    = faero_ocn   (i,j,1:n_aero,iblk), &
-                      fiso_atm     = fiso_atm    (i,j,:,iblk), &
-                      fiso_ocn     = fiso_ocn    (i,j,:,iblk), &
-                      fiso_evap    = fiso_evap   (i,j,:,iblk), &
+                      fiso_atm     = fiso_atm    (i,j,1:n_iso,iblk), &
+                      fiso_ocn     = fiso_ocn    (i,j,1:n_iso,iblk), &
+                      fiso_evap    = fiso_evap   (i,j,1:n_iso,iblk), &
                       HDO_ocn      = HDO_ocn     (i,j,  iblk), &
                       H2_16O_ocn   = H2_16O_ocn  (i,j,  iblk), &
                       H2_18O_ocn   = H2_18O_ocn  (i,j,  iblk), &
