@@ -369,7 +369,16 @@
          return
       endif
 
-      work(:,:) = c0
+      ! ⚠ Seeded from the block form, not c0, for the same reason as
+      ! expand_cat.  The slots carry only the cells that have one; the
+      ! ghost columns and the land cells on the tripole seam row do not,
+      ! and the halo handler has stamped -0.0 into them on the block side.
+      ! Seeding c0 left +0.0 there, which is numerically identical and
+      ! bitwise not -- and which cells lack a slot depends on the block
+      ! decomposition, so a padded decomposition disagreed with an exact
+      ! one and bfbcomp saw it.  Slot-backed cells are overwritten below,
+      ! so the slots stay authoritative wherever they exist.
+      work(:,:) = blk(:,:)
       do iblk = 1, nblocks
          call unpack_from_slots(comp, &
                                 dynMap(:,iblk), work(:,iblk))
