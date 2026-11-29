@@ -1,0 +1,49 @@
+#==============================================================================
+# Macros file for Sigma2 Olivia, gnu compiler
+#==============================================================================
+
+CPP        := ftn -E
+CPPDEFS    := -DFORTRANUNDERSCORE ${ICE_CPPDEFS}
+CFLAGS     := -c
+
+FIXEDFLAGS := -ffixed-line-length-132
+FREEFLAGS  := -ffree-form
+FFLAGS     := -fconvert=big-endian -fbacktrace -ffree-line-length-none -fallow-argument-mismatch
+FFLAGS_NOOPT:= -O0
+
+ifeq ($(ICE_BLDDEBUG), true)
+  FFLAGS   += -O0 -g -fcheck=bounds -finit-real=nan -fimplicit-none -ffpe-trap=invalid,zero,overflow
+  CFLAGS   += -O0
+else
+  FFLAGS   += -O2
+  CFLAGS   += -O2
+# craype-x86-turin supplies the -march; -flto makes visc_replpress visible at
+# its call sites in ice_dyn_core1d, which is what blocks stress_1d
+#  FFLAGS   += -flto
+#  LDFLAGS  += -flto
+# gcc tunes znver4/znver5 to 256-bit vectors by default; raise it to compare
+# 256 against 512 on the same binary layout
+#  FFLAGS   += -mprefer-vector-width=512
+endif
+
+SCC   := gcc
+SFC   := gfortran
+MPICC := cc
+MPIFC := ftn
+
+ifeq ($(ICE_COMMDIR), mpi)
+  FC := $(MPIFC)
+  CC := $(MPICC)
+else
+  FC := $(SFC)
+  CC := $(SCC)
+endif
+LD:= $(FC)
+
+INCLDIR := $(INCLDIR)
+
+ifeq ($(ICE_THREADED), true)
+   LDFLAGS += -fopenmp
+   CFLAGS += -fopenmp
+   FFLAGS += -fopenmp
+endif
