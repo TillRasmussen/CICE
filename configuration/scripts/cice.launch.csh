@@ -127,7 +127,7 @@ endif
 endif
 
 #=======
-else if (${ICE_MACHCOMP} =~ cori* || ${ICE_MACHCOMP} =~ perlmutter* || ${ICE_MACHCOMP} =~ blueback*) then
+else if (${ICE_MACHCOMP} =~ cori* || ${ICE_MACHCOMP} =~ perlmutter* || ${ICE_MACHCOMP} =~ lumi* || ${ICE_MACHCOMP} =~ blueback*) then
 if (${ICE_COMMDIR} =~ serial*) then
 cat >> ${jobfile} << EOFR
 #./cice >&! \$ICE_RUNLOG_FILE
