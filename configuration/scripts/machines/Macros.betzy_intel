@@ -2,14 +2,13 @@
 # Makefile macros for NRIS Betzy, intel compiler
 #==============================================================================
 
-CPP        := mpicc       #/usr/bin/cpp
-CPP        := 
+CPP        := fpp
 CPPDEFS    := -DFORTRANUNDERSCORE ${ICE_CPPDEFS}
-CFLAGS     := -c -O2 -fp-model precise -xHost
+CFLAGS     := -c -O2 -fp-model precise -march=core-avx2
 
 FIXEDFLAGS := -132
 FREEFLAGS  := -FR
-FFLAGS     := -fp-model precise -convert big_endian -assume byterecl -ftz -traceback -align array64byte -xHost
+FFLAGS     := -fp-model precise -convert big_endian -assume byterecl -ftz -traceback -align array64byte -march=core-avx2
 FFLAGS_NOOPT:= -O0
 
 ifeq ($(ICE_BLDDEBUG), true)
@@ -17,8 +16,11 @@ ifeq ($(ICE_BLDDEBUG), true)
   # check uninit triggers link failure on ursa
   FFLAGS     += -O0 -g  -check bounds -check pointers -fpe0 -check noarg_temp_created -link_mpi=dbg 
 else
-  #FFLAGS     += -O2
+  FFLAGS     += -O2 -ipo
 endif
+
+# -ipo must reach the link step as well
+LDFLAGS    := $(FFLAGS)
 
 SCC   := icx 
 SFC   := ifx
@@ -35,13 +37,14 @@ ifeq ($(ICE_COMMDIR), mpi)
   CC := $(MPICC)
 else
   FC := ifx
-  CC := cc
+  CC := icx
 endif
 LD:= $(FC)
 
 #NETCDF_PATH := $(NETCDF)
-NETCDF_PATH := $(NETCDF_FORTRAN_ROOT)
-NETCDF_PATH := /cluster/software/netCDF-Fortran/4.6.2-iimpi-2025b/
+# set by the EasyBuild netCDF-Fortran module
+NETCDF_PATH := $(EBROOTNETCDFMINFORTRAN)
+#NETCDF_PATH := /cluster/software/netCDF-Fortran/4.6.2-iimpi-2025b/
 PIO_CONFIG_OPTS:= --enable-filesystem-hints=gpfs 
 
 #PNETCDF_PATH := $(PNETCDF)
@@ -54,7 +57,7 @@ LIB_NETCDF := $(NETCDF_PATH)/lib
 
 INCLDIR := $(INCLDIR) -I$(INC_NETCDF)
 #SLIBS   := -L$(LIB_NETCDF) -lnetcdf -lnetcdff -L$(LIB_PNETCDF) -lpnetcdf -lgptl
-SLIBS   := -L$(LIB_NETCDF)/lib -lnetcdff
+SLIBS   := -L$(LIB_NETCDF) -lnetcdff
 #SLIBS   := -L$(LIB_NETCDF) -lnetcdff
 
 ifeq ($(ICE_THREADED), true)

@@ -408,12 +408,12 @@ EOFB
 
 else if (${ICE_MACHINE} =~ betzy*) then
 cat >> ${jobfile} << EOFB
-#SBATCH -J  CICE6
+#SBATCH -J ${ICE_CASENAME}
 #SBATCH --nodes ${nnodes}
 #SBATCH --ntasks ${ntasks}
-#SBATCH --qos=devel
+#SBATCH --qos=${queue}
 #SBATCH --cpus-per-task ${nthrds}
-#SBATCH --account=nn9481k
+#SBATCH --account=${acct}
 #SBATCH --time=${batchtime}
 EOFB
 
