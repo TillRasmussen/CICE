@@ -1,0 +1,55 @@
+#==============================================================================
+# Makefile macros for NRIS Betzy, gnu compiler (foss toolchain)
+#==============================================================================
+
+CPP        := cpp
+CPPDEFS    := -DFORTRANUNDERSCORE ${ICE_CPPDEFS}
+CFLAGS     := -c -O2
+
+FIXEDFLAGS := -ffixed-line-length-132
+FREEFLAGS  := -ffree-form
+# Rome is Zen 2, so AVX2 and no AVX-512
+FFLAGS     := -fconvert=big-endian -fbacktrace -ffree-line-length-none -fallow-argument-mismatch -march=znver2
+FFLAGS_NOOPT:= -O0
+
+ifeq ($(ICE_BLDDEBUG), true)
+  FFLAGS   += -O0 -g -fcheck=bounds -finit-real=nan -fimplicit-none -ffpe-trap=invalid,zero,overflow
+  CFLAGS   += -O0
+else
+  FFLAGS   += -O2
+  CFLAGS   += -O2
+# -flto is the gnu counterpart of -ipo; it has to reach the link as well
+#  FFLAGS   += -flto
+endif
+
+# -flto, when enabled above, needs the same flags at link
+LDFLAGS    := $(FFLAGS)
+
+SCC   := gcc
+SFC   := gfortran
+MPICC := mpicc
+MPIFC := mpif90
+
+ifeq ($(ICE_COMMDIR), mpi)
+  FC := $(MPIFC)
+  CC := $(MPICC)
+else
+  FC := $(SFC)
+  CC := $(SCC)
+endif
+LD:= $(FC)
+
+# set by the EasyBuild netCDF-Fortran module
+NETCDF_PATH := $(EBROOTNETCDFMINFORTRAN)
+
+INC_NETCDF := $(NETCDF_PATH)/include
+LIB_NETCDF := $(NETCDF_PATH)/lib
+
+INCLDIR := $(INCLDIR) -I$(INC_NETCDF)
+SLIBS   := -L$(LIB_NETCDF) -lnetcdff
+
+ifeq ($(ICE_THREADED), true)
+   LDFLAGS += -fopenmp
+   CFLAGS += -fopenmp
+   FFLAGS += -fopenmp
+endif
