@@ -410,12 +410,6 @@
                         file=__FILE__, line=__LINE__)
       endif
 
-      if (grid_format == 'mom_nc' .and. ns_boundary_type == 'tripoleT') then
-         call abort_ice(subname//" ERROR: ns_boundary_type='tripoleT' not implemented "// &
-                        "for grid_format='mom_nc'. Use 'tripole' instead.", &
-                        file=__FILE__, line=__LINE__)
-      endif
-
       if (trim(grid_type) == 'displaced_pole' .or. &
           trim(grid_type) == 'tripole' .or. &
           trim(grid_type) == 'regional') then
@@ -1714,6 +1708,15 @@
          G_TLON, work_gE, G_ULON, work_gN, work_mom, G_ULAT, G_TLAT, work_g1
 
       character(len=*), parameter :: subname = '(mom_grid)'
+
+      ! mom_corners_global synthesises the j = ny_global+1 row itself, and the
+      ! fold it implements is the U-fold.  The T-fold folds about a different
+      ! row and leaves a degenerate seam to average; neither is written here.
+      if (ns_boundary_type == 'tripoleT') then
+         call abort_ice(subname//" ERROR: ns_boundary_type='tripoleT' not implemented "// &
+                        "for grid_format='mom_nc'. Use 'tripole' instead.", &
+                        file=__FILE__, line=__LINE__)
+      endif
 
       call ice_open_nc(grid_file,fid_grid)
 
