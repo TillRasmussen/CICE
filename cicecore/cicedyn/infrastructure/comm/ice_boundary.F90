@@ -130,7 +130,8 @@
              ice_HaloUpdate, &
              ice_HaloUpdate_stress, &
              ice_HaloExtrapolate, &
-             ice_HaloDestroy
+             ice_HaloDestroy, &
+             ice_HaloTripoleParams
 
    interface ice_HaloUpdate  ! generic interface
       module procedure ice_HaloUpdate2DR8, &

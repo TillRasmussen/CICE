@@ -17,6 +17,7 @@ module ice_dyn_evp1d
   use ice_fileunits, only: nu_diag
   use ice_exit, only: abort_ice
   use ice_dyn_shared, only: rheo_area_min, free_drift_approx
+  use ice_boundary, only: ice_HaloTripoleParams
 
   !- directives ----------------------------------------------------------------
   implicit none
@@ -83,6 +84,7 @@ module ice_dyn_evp1d
   integer(kind=int_kind)                              :: n_halo_bc
   real   (kind=dbl_kind), allocatable, dimension(:)   :: halo_bc_sgn
   integer(kind=int_kind), save :: n_tri_pair = 0, n_tri_neg = 0
+  integer(kind=int_kind), save :: tri_isign = -1
   integer(kind=int_kind), allocatable, dimension(:) :: tri_a, tri_b, tri_neg
   integer(kind=int_kind), allocatable, dimension(:) :: tst_d, tst_s
   integer(kind=int_kind), save :: n_tri_str = 0
@@ -1539,18 +1541,18 @@ module ice_dyn_evp1d
         ub = uvel(kb)
         va = vvel(ka)
         vb = vvel(kb)
-        uvel(ka) =  p5*(ua - ub)
-        uvel(kb) = -p5*(ua - ub)
-        vvel(ka) =  p5*(va - vb)
-        vvel(kb) = -p5*(va - vb)
+        uvel(ka) = p5*(ua + tri_isign*ub)
+        uvel(kb) = tri_isign*uvel(ka)
+        vvel(ka) = p5*(va + tri_isign*vb)
+        vvel(kb) = tri_isign*vvel(ka)
      end do
 
-     ! The two columns with no distinct partner -- i = nx/2 and i = nx-1 --
-     ! are negated outright.  Measured, not assumed: both come back as
-     ! -(original) from the 2-D halo.
+     ! The columns the reflection maps onto themselves have no distinct
+     ! partner and come back as isign*(original) from the 2-D halo.  Which
+     ! columns those are is found from the shared rule, not named here.
      do k = 1, n_tri_neg
-        uvel(tri_neg(k)) = -uvel(tri_neg(k))
-        vvel(tri_neg(k)) = -vvel(tri_neg(k))
+        uvel(tri_neg(k)) = tri_isign*uvel(tri_neg(k))
+        vvel(tri_neg(k)) = tri_isign*vvel(tri_neg(k))
      end do
 
   end subroutine evp1d_tripole_seam
@@ -1619,6 +1621,7 @@ module ice_dyn_evp1d
      logical(kind=log_kind), intent(in) :: domark
 
      integer(kind=int_kind) :: i, ip, g, jhi, sa, sb, ierr
+     integer(kind=int_kind) :: ig, ioff, joff, iAvgLo, iAvgHi, iAvgOff
 
      character(len=*), parameter :: subname = '(tripole_sweep)'
 
@@ -1688,27 +1691,46 @@ module ice_dyn_evp1d
      end do
      end do
 
-     n_tri_pair = 0
-     do i = 2, nx/2 - 1
-        ip = nx - i
-        sa = ijslot(i  + (jhi - 1) * nx)
-        sb = ijslot(ip + (jhi - 1) * nx)
-        if (sa == 0 .or. sb == 0) cycle
-        n_tri_pair = n_tri_pair + 1
-        tri_a(n_tri_pair) = sa
-        tri_b(n_tri_pair) = sb
-     end do
+       ! The seam rule comes from ice_boundary rather than being restated
+       ! here: same isign, same pair range, same partner index, so the 1-D
+       ! and 2-D paths cannot drift.  It speaks in physical global indices,
+       ! which become slot indices by adding nghost.
+       call ice_HaloTripoleParams(field_type_vector, field_loc_NEcorner,   &
+                                  (trim(ns_boundary_type) == 'tripoleT'),  &
+                                  nx_global, tri_isign, ioff, joff,        &
+                                  iAvgLo, iAvgHi, iAvgOff)
 
-     ! The two columns with no distinct partner: nx/2 and nx-1.
-     n_tri_neg = 0
-     do ip = 1, 2
-        i = nx/2
-        if (ip == 2) i = nx - 1
-        sa = ijslot(i + (jhi - 1) * nx)
-        if (sa == 0) cycle
-        n_tri_neg = n_tri_neg + 1
-        tri_neg(n_tri_neg) = sa
-     end do
+       n_tri_pair = 0
+       n_tri_neg  = 0
+
+       ! iAvgLo = 0 means the top row is not degenerate, so there is no seam
+       ! symmetry to enforce.  That is the tripoleT NEcorner case.
+       if (iAvgLo > 0) then
+          do ig = iAvgLo, iAvgHi
+             i  = ig + nghost
+             ip = nx_global + iAvgOff - ig + nghost
+             sa = ijslot(i  + (jhi - 1) * nx)
+             sb = ijslot(ip + (jhi - 1) * nx)
+             if (sa == 0 .or. sb == 0) cycle
+             n_tri_pair = n_tri_pair + 1
+             tri_a(n_tri_pair) = sa
+             tri_b(n_tri_pair) = sb
+          end do
+
+          ! The columns the reflection maps onto themselves have no distinct
+          ! partner; the 2-D halo returns them negated.  Found from the same
+          ! rule rather than named outright.
+          do ig = 1, nx_global
+             ip = nx_global + iAvgOff - ig
+             if (ip < 1        ) ip = ip + nx_global
+             if (ip > nx_global) ip = ip - nx_global
+             if (ip /= ig) cycle
+             sa = ijslot(ig + nghost + (jhi - 1) * nx)
+             if (sa == 0) cycle
+             n_tri_neg = n_tri_neg + 1
+             tri_neg(n_tri_neg) = sa
+          end do
+       endif
 
   end subroutine tripole_sweep
 
