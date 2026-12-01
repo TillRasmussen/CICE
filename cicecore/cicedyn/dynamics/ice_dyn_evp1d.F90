@@ -287,7 +287,8 @@ module ice_dyn_evp1d
        str7(1:nStored_TU_glob)=c0
        str8(1:nStored_TU_glob)=c0
 
-    ltripole = (trim(ns_boundary_type) == 'tripole')
+    ltripole = (trim(ns_boundary_type) == 'tripole' .or. &
+                trim(ns_boundary_type) == 'tripoleT')
        do ksub = 1,ndte        ! subcycling
           call stress_1d (ee, ne, se, nSegT, segTlo, segThi,                           &
                           uvel, vvel, dxT_1d, dyT_1d, strength,                      &
@@ -1324,6 +1325,9 @@ module ice_dyn_evp1d
      ! local variables
 
      integer(kind=int_kind) :: i, j, g, ilo, ihi, jlo, jhi, w, isrc
+     integer(kind=int_kind) :: isgn, ioff, joff, iAvgLo, iAvgHi, iAvgOff
+     integer(kind=int_kind) :: gfirst, jshift
+     logical(kind=log_kind) :: ltripoleT
 
      character(len=*), parameter :: subname = '(halo_sweep)'
 
@@ -1354,7 +1358,9 @@ module ice_dyn_evp1d
      ! let the cyclic pass overwrite it at the two ghost columns with an
      ! unfolded source and sgn +1 -- measured on gbox80 tripoleT as the
      ! four corner cells (ghost columns x seam row and north ghost row).
-     if (trim(ns_boundary_type) == 'tripole') then
+     ltripoleT = (trim(ns_boundary_type) == 'tripoleT')
+
+     if (ltripoleT .or. trim(ns_boundary_type) == 'tripole') then
         call tripole_sweep(domark)
 
         ! u(i, jhi+g) = -u(nx-i, jhi-g).  The source row is jhi-g, NOT the seam,
@@ -1374,18 +1380,38 @@ module ice_dyn_evp1d
         ! there directly rather than relying on the cyclic pass having run.
         ! Without cyclic there is no such image and the column is left to the
         ! old behaviour.
-        do g = 1, nghost
+        ! The mirror column and the sign come from ice_boundary, so the two
+        ! folds differ only in what that routine reports: ioff is 1 for the
+        ! U-fold and 0 for the T-fold, giving nx-i and nx+1-i.
+        call ice_HaloTripoleParams(field_type_vector, field_loc_NEcorner,  &
+                                   ltripoleT, nx_global,                   &
+                                   isgn, ioff, joff, iAvgLo, iAvgHi, iAvgOff)
+
+        ! The T-fold folds through ny_global rather than along its north
+        ! edge, so it sources a row further in and rewrites the top physical
+        ! row as well as the ghosts.  Measured against ice_HaloUpdate on the
+        ! 80x80 box: dst (i, jhi+g) <- (nx+1-i, jhi-g-1) for g from 0.
+        if (ltripoleT) then
+           gfirst = 0
+           jshift = 1
+        else
+           gfirst = 1
+           jshift = 0
+        endif
+
+        do g = gfirst, nghost
         ! ⚠ to nx, not nx-1.  The east ghost column is a fold destination
         ! like any other; stopping short left it to the cyclic pass, which
         ! has no fold and no sign.
         do i = 1, nx
-           isrc = nx - i
+           isrc = nx + 1 - ioff - i
            if (isrc < 1 + nghost) then
               if (trim(ew_boundary_type) /= 'cyclic') cycle
               isrc = isrc + (nx - 2*nghost)
            endif
-           call halo_point(i, jhi + g, isrc, jhi - g, isrc, jhi - g, &
-                           0, domark, -c1)
+           call halo_point(i, jhi + g, isrc, jhi - g - jshift,              &
+                           isrc, jhi - g - jshift,                          &
+                           0, domark, real(isgn, dbl_kind))
         end do
         end do
      endif
@@ -1824,7 +1850,7 @@ module ice_dyn_evp1d
            got  = uvel(is)
            if (abs(got - want) > 1.0e-10_dbl_kind) then
               nbad = nbad + 1
-              if (nbad <= 24) write(nu_diag,*) subname//' MISMATCH', &
+              if (nbad <= 400) write(nu_diag,*) subname//' MISMATCH', &
                  ' i=',i,' j=',j,' evp1d=',got,' halo=',want
            endif
         end do
