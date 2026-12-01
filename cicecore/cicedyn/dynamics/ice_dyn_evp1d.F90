@@ -138,6 +138,9 @@ module ice_dyn_evp1d
       ! The halo geometry -- indxTij, nActive_TU_glob, nStored_TU_glob and the boundary types -- does
       ! not change, so the list is built once here.
       call halo_sweep(.false.)
+#ifdef TRIPOLE_PROBE
+      call evp1d_tripole_probe()
+#endif
       ! ijslot has served its purpose: slots are assigned and both halo lists
       ! are built.
       deallocate(ijslot, stat=ierr)
@@ -1743,6 +1746,99 @@ module ice_dyn_evp1d
         f1(d) = v3
         f3(d) = v1
      end subroutine swap_pair
+
+#ifdef TRIPOLE_PROBE
+  subroutine evp1d_tripole_probe()
+
+     ! Does evp1d's fold agree with ice_boundary's?  Give every cell a
+     ! unique id, fold it both ways, and compare.  A mismatch names the
+     ! cell the 1-D map read from, which is what the original mapping was
+     ! measured by hand to find.  Runs at init, while ijslot is alive.
+
+     use ice_blocks, only: block, get_block
+     use ice_domain, only: blocks_ice, nblocks, distrb_info, halo_info
+     use ice_boundary, only: ice_HaloUpdate
+     use ice_gather_scatter, only: gather_global
+
+     implicit none
+
+     real (kind=dbl_kind), allocatable :: probe(:,:,:), G0(:,:), G1(:,:)
+     type (block) :: this_block
+     integer (kind=int_kind) :: i, j, iblk, ig, jg, is, g, jtop, nbad, ierr
+     real (kind=dbl_kind) :: want, got
+
+     character(len=*), parameter :: subname = '(evp1d_tripole_probe)'
+
+     if (trim(ns_boundary_type) /= 'tripole' .and. &
+         trim(ns_boundary_type) /= 'tripoleT') return
+
+     allocate(probe(nx_block,ny_block,max_blocks), G0(nx,ny), G1(nx,ny), stat=ierr)
+     if (ierr /= 0) call abort_ice(subname//' ERROR: allocating', &
+                                   file=__FILE__, line=__LINE__)
+
+     ! a value that identifies the cell it came from
+     probe(:,:,:) = c0
+     do iblk = 1, nblocks
+        this_block = get_block(blocks_ice(iblk),iblk)
+        do j = 1, ny_block
+        do i = 1, nx_block
+           ig = this_block%i_glob(i)
+           jg = this_block%j_glob(j)
+           if (ig /= 0 .and. jg /= 0) &
+              probe(i,j,iblk) = real(ig,dbl_kind) + 1000.0_dbl_kind*real(jg,dbl_kind)
+        end do
+        end do
+     end do
+
+     call gather_global(G0, probe, master_task, distrb_info, grid_ext=.true.)
+     call ice_HaloUpdate(probe, halo_info, field_loc_NEcorner, field_type_vector)
+     call gather_global(G1, probe, master_task, distrb_info, grid_ext=.true.)
+
+     if (my_task == master_task) then
+
+        uvel(:) = c0
+        vvel(:) = c0
+        do j = 1, ny
+        do i = 1, nx
+           is = ijslot(i + (j-1)*nx)
+           if (is > 0) then
+              uvel(is) = G0(i,j)
+              vvel(is) = G0(i,j)
+           endif
+        end do
+        end do
+
+        call evp1d_tripole_seam()
+        call evp1d_halo_update()
+
+        ! the seam row and the ghost rows above it
+        jtop = ny - nghost
+        nbad = 0
+        do g = 0, nghost
+        do i = 1, nx
+           j  = jtop + g
+           if (j < 1 .or. j > ny) cycle
+           is = ijslot(i + (j-1)*nx)
+           if (is <= 0) cycle
+           want = G1(i,j)
+           got  = uvel(is)
+           if (abs(got - want) > 1.0e-10_dbl_kind) then
+              nbad = nbad + 1
+              if (nbad <= 24) write(nu_diag,*) subname//' MISMATCH', &
+                 ' i=',i,' j=',j,' evp1d=',got,' halo=',want
+           endif
+        end do
+        end do
+        write(nu_diag,*) subname//' ns_boundary_type=', trim(ns_boundary_type), &
+                         ' ghost/seam mismatches=', nbad
+     endif
+
+     deallocate(probe, G0, G1, stat=ierr)
+     if (ierr /= 0) call abort_ice(subname//' ERROR: deallocating', &
+                                   file=__FILE__, line=__LINE__)
+
+  end subroutine evp1d_tripole_probe
+#endif
 
 end module ice_dyn_evp1d
 
