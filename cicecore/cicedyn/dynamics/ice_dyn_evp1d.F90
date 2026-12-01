@@ -1532,6 +1532,10 @@ module ice_dyn_evp1d
         vvel(halo_bc_dst(is)) = halo_bc_sgn(is) *                           &
                                (vvel(halo_bc_s1(is)) + halo_bc_w(is) *      &
                                (vvel(halo_bc_s1(is)) - vvel(halo_bc_s2(is))))
+        ! the fold sign turns a zero into -0.0, which differs bit-wise
+        ! from what the 2-D halo stores for the same cell
+        if (uvel(halo_bc_dst(is)) == c0) uvel(halo_bc_dst(is)) = c0
+        if (vvel(halo_bc_dst(is)) == c0) vvel(halo_bc_dst(is)) = c0
      end do
 
   end subroutine evp1d_halo_update
@@ -1574,8 +1578,10 @@ module ice_dyn_evp1d
         vb = vvel(kb)
         uvel(ka) = p5*(ua + tri_isign*ub)
         uvel(kb) = tri_isign*uvel(ka)
+        if (uvel(kb) == c0) uvel(kb) = c0
         vvel(ka) = p5*(va + tri_isign*vb)
         vvel(kb) = tri_isign*vvel(ka)
+        if (vvel(kb) == c0) vvel(kb) = c0
      end do
 
      ! The columns the reflection maps onto themselves have no distinct
@@ -1583,7 +1589,9 @@ module ice_dyn_evp1d
      ! columns those are is found from the shared rule, not named here.
      do k = 1, n_tri_neg
         uvel(tri_neg(k)) = tri_isign*uvel(tri_neg(k))
+        if (uvel(tri_neg(k)) == c0) uvel(tri_neg(k)) = c0
         vvel(tri_neg(k)) = tri_isign*vvel(tri_neg(k))
+        if (vvel(tri_neg(k)) == c0) vvel(tri_neg(k)) = c0
      end do
 
   end subroutine evp1d_tripole_seam
@@ -1993,6 +2001,33 @@ module ice_dyn_evp1d
         end do
         write(nu_diag,*) subname//' ns_boundary_type=', trim(ns_boundary_type), &
                          ' stress mismatches=', nbad
+     endif
+
+     ! signed zero: 0.0 == -0.0, so a tolerance test cannot see it
+     probe(:,:,:) = c0
+     call ice_HaloUpdate(probe, halo_info, field_loc_NEcorner, field_type_vector)
+     call gather_global(G1, probe, master_task, distrb_info, grid_ext=.true.)
+     if (my_task == master_task) then
+        uvel(:) = c0
+        vvel(:) = c0
+        call evp1d_tripole_seam()
+        call evp1d_halo_update()
+        jtop = ny - nghost
+        nbad = 0
+        do g = 0, nghost
+        do i = 1, nx
+           j  = jtop + g
+           if (j < 1 .or. j > ny) cycle
+           is = ijslot(i + (j-1)*nx)
+           if (is <= 0) cycle
+           if (sign(c1, uvel(is)) /= sign(c1, G1(i,j))) then
+              nbad = nbad + 1
+              if (nbad <= 20) write(nu_diag,*) subname//' SIGNED ZERO i=',i, &
+                 ' j=',j,' evp1d=',sign(c1,uvel(is)),' halo=',sign(c1,G1(i,j))
+           endif
+        end do
+        end do
+        write(nu_diag,*) subname//' signed-zero mismatches=', nbad
      endif
 
      deallocate(probe, G0, G1, p1, p3, H1, H3, stat=ierr)

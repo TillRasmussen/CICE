@@ -590,6 +590,11 @@ cat <<EOFF > $file
             xavg = (0.5_dbl_kind*(x1 + isign*x2))
             bufTripole(i   ,halo%tripoleRows,k,l) = xavg
             bufTripole(iDst,halo%tripoleRows,k,l) = isign*xavg
+            ! isign is the vector sign flip across the fold.  For zero it
+            ! has no numerical effect but yields -0.0, which differs
+            ! bit-wise from the +0.0 the 1-D solver stores for that cell.
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
          end do
          end do
          end do
@@ -629,6 +634,8 @@ cat <<EOFF > $file
                do l=1,nt
                do k=1,nz
                   array(iDst,jDst${xtrloop},dstBlock) = isign*bufTripole(iSrc,jSrc,k,l)
+                  if (array(iDst,jDst${xtrloop},dstBlock) == c0) &
+                     array(iDst,jDst${xtrloop},dstBlock) = c0
                end do
                end do
             endif

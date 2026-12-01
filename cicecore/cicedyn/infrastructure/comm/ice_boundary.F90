@@ -1571,6 +1571,13 @@ contains
             xavg = (0.5_dbl_kind*(x1 + isign*x2))
             bufTripole(i   ,halo%tripoleRows,k,l) = xavg
             bufTripole(iDst,halo%tripoleRows,k,l) = isign*xavg
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
+            ! isign is the vector sign flip across the fold.  For zero it has
+            ! no numerical effect but yields -0.0, which differs bit-wise from
+            ! the +0.0 the 1-D solver produces for the same cell.
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
          end do
          end do
          end do
@@ -1610,6 +1617,7 @@ contains
                do l=1,nt
                do k=1,nz
                   array(iDst,jDst,dstBlock) = isign*bufTripole(iSrc,jSrc,k,l)
+                  if (array(iDst,jDst,dstBlock) == c0) array(iDst,jDst,dstBlock) = c0
                end do
                end do
             endif
@@ -2162,6 +2170,8 @@ contains
             xavg = (0.5_dbl_kind*(x1 + isign*x2))
             bufTripole(i   ,halo%tripoleRows,k,l) = xavg
             bufTripole(iDst,halo%tripoleRows,k,l) = isign*xavg
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
          end do
          end do
          end do
@@ -2201,6 +2211,8 @@ contains
                do l=1,nt
                do k=1,nz
                   array(iDst,jDst,dstBlock) = isign*bufTripole(iSrc,jSrc,k,l)
+                  if (array(iDst,jDst,dstBlock) == c0) &
+                     array(iDst,jDst,dstBlock) = c0
                end do
                end do
             endif
@@ -3433,6 +3445,8 @@ contains
             xavg = (0.5_dbl_kind*(x1 + isign*x2))
             bufTripole(i   ,halo%tripoleRows,k,l) = xavg
             bufTripole(iDst,halo%tripoleRows,k,l) = isign*xavg
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
          end do
          end do
          end do
@@ -3472,6 +3486,8 @@ contains
                do l=1,nt
                do k=1,nz
                   array(iDst,jDst,k,dstBlock) = isign*bufTripole(iSrc,jSrc,k,l)
+                  if (array(iDst,jDst,k,dstBlock) == c0) &
+                     array(iDst,jDst,k,dstBlock) = c0
                end do
                end do
             endif
@@ -4024,6 +4040,8 @@ contains
             xavg = (0.5_dbl_kind*(x1 + isign*x2))
             bufTripole(i   ,halo%tripoleRows,k,l) = xavg
             bufTripole(iDst,halo%tripoleRows,k,l) = isign*xavg
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
          end do
          end do
          end do
@@ -4063,6 +4081,8 @@ contains
                do l=1,nt
                do k=1,nz
                   array(iDst,jDst,k,dstBlock) = isign*bufTripole(iSrc,jSrc,k,l)
+                  if (array(iDst,jDst,k,dstBlock) == c0) &
+                     array(iDst,jDst,k,dstBlock) = c0
                end do
                end do
             endif
@@ -5206,6 +5226,8 @@ contains
             xavg = (0.5_dbl_kind*(x1 + isign*x2))
             bufTripole(i   ,halo%tripoleRows,k,l) = xavg
             bufTripole(iDst,halo%tripoleRows,k,l) = isign*xavg
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
          end do
          end do
          end do
@@ -5245,6 +5267,8 @@ contains
                do l=1,nt
                do k=1,nz
                   array(iDst,jDst,k,l,dstBlock) = isign*bufTripole(iSrc,jSrc,k,l)
+                  if (array(iDst,jDst,k,l,dstBlock) == c0) &
+                     array(iDst,jDst,k,l,dstBlock) = c0
                end do
                end do
             endif
@@ -5797,6 +5821,8 @@ contains
             xavg = (0.5_dbl_kind*(x1 + isign*x2))
             bufTripole(i   ,halo%tripoleRows,k,l) = xavg
             bufTripole(iDst,halo%tripoleRows,k,l) = isign*xavg
+            if (bufTripole(iDst,halo%tripoleRows,k,l) == c0) &
+               bufTripole(iDst,halo%tripoleRows,k,l) = c0
          end do
          end do
          end do
@@ -5836,6 +5862,8 @@ contains
                do l=1,nt
                do k=1,nz
                   array(iDst,jDst,k,l,dstBlock) = isign*bufTripole(iSrc,jSrc,k,l)
+                  if (array(iDst,jDst,k,l,dstBlock) == c0) &
+                     array(iDst,jDst,k,l,dstBlock) = c0
                end do
                end do
             endif
@@ -6825,6 +6853,8 @@ contains
 
             if (jSrc <= halo%tripoleRows .and. jSrc>0 .and. jDst>0) then
                array1(iDst,jDst,dstBlock) = isign*bufTripole(iSrc,jSrc)
+               if (array1(iDst,jDst,dstBlock) == c0) &
+                  array1(iDst,jDst,dstBlock) = c0
             endif
 
          endif
