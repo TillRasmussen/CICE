@@ -85,6 +85,8 @@ module ice_dyn_evp1d
   real   (kind=dbl_kind), allocatable, dimension(:)   :: halo_bc_sgn
   integer(kind=int_kind), save :: n_tri_pair = 0, n_tri_neg = 0
   integer(kind=int_kind), save :: tri_isign = -1
+  integer(kind=int_kind), save :: n_tri_sym = 0
+  integer(kind=int_kind), allocatable, dimension(:) :: tsy_a, tsy_b
   integer(kind=int_kind), allocatable, dimension(:) :: tri_a, tri_b, tri_neg
   integer(kind=int_kind), allocatable, dimension(:) :: tst_d, tst_s
   integer(kind=int_kind), save :: n_tri_str = 0
@@ -1615,18 +1617,46 @@ module ice_dyn_evp1d
      ! array1's ghost cells from array2's interior and leaves the interior
      ! alone.  Both partners are read before either is written, because the
      ! two directed updates of a pair would otherwise see each other.
+     ! one-way first: a ghost destination must read its partner before
+     ! any pair on the degenerate row is swapped.
      do k = 1, n_tri_str
-        d = tst_d(k)
+        d  = tst_d(k)
         sr = tst_s(k)
-        call swap_pair(stressp_1 , stressp_3 , d, sr)
-        call swap_pair(stressp_2 , stressp_4 , d, sr)
-        call swap_pair(stressm_1 , stressm_3 , d, sr)
-        call swap_pair(stressm_2 , stressm_4 , d, sr)
+        call swap_pair(stressp_1 , stressp_3, d, sr)
+        call swap_pair(stressp_2 , stressp_4, d, sr)
+        call swap_pair(stressm_1 , stressm_3, d, sr)
+        call swap_pair(stressm_2 , stressm_4, d, sr)
         call swap_pair(stress12_1, stress12_3, d, sr)
         call swap_pair(stress12_2, stress12_4, d, sr)
      end do
 
+     do k = 1, n_tri_sym
+        d  = tsy_a(k)
+        sr = tsy_b(k)
+        call swap_pair_sym(stressp_1 , stressp_3, d, sr)
+        call swap_pair_sym(stressp_2 , stressp_4, d, sr)
+        call swap_pair_sym(stressm_1 , stressm_3, d, sr)
+        call swap_pair_sym(stressm_2 , stressm_4, d, sr)
+        call swap_pair_sym(stress12_1, stress12_3, d, sr)
+        call swap_pair_sym(stress12_2, stress12_4, d, sr)
+     end do
+
   contains
+
+     subroutine swap_pair_sym(f1, f3, a, b)
+        ! both ends written from values saved before either is stored
+        real   (kind=dbl_kind), dimension(:), intent(inout) :: f1, f3
+        integer(kind=int_kind), intent(in) :: a, b
+        real   (kind=dbl_kind) :: a1, a3, b1, b3
+        a1 = f1(a)
+        a3 = f3(a)
+        b1 = f1(b)
+        b3 = f3(b)
+        f1(a) = b3
+        f3(a) = b1
+        f1(b) = a3
+        f3(b) = a1
+     end subroutine swap_pair_sym
 
      subroutine swap_pair(f1, f3, d, sr)
         real   (kind=dbl_kind), dimension(:), intent(inout) :: f1, f3
@@ -1651,6 +1681,9 @@ module ice_dyn_evp1d
 
      integer(kind=int_kind) :: i, ip, g, jhi, sa, sb, ierr
      integer(kind=int_kind) :: ig, ioff, joff, iAvgLo, iAvgHi, iAvgOff
+     integer(kind=int_kind) :: isgnS, ioffS, joffS, iAvgLoS, iAvgHiS, iAvgOffS
+     integer(kind=int_kind) :: gfirstS, jshiftS
+     logical(kind=log_kind) :: ltripoleT
 
      character(len=*), parameter :: subname = '(tripole_sweep)'
 
@@ -1676,8 +1709,10 @@ module ice_dyn_evp1d
      endif
 
      if (.not. allocated(tri_a)) then
-        allocate(tri_a(nx), tri_b(nx), tri_neg(2), &
-                 tst_d(nx*nghost), tst_s(nx*nghost), stat=ierr)
+        ! nghost+1 rows, not nghost: the T-fold reaches the top physical
+        ! row as well as the ghosts.
+        allocate(tri_a(nx), tri_b(nx), tri_neg(2), tsy_a(nx), tsy_b(nx), &
+                 tst_d(nx*(nghost+1)), tst_s(nx*(nghost+1)), stat=ierr)
         if (ierr /= 0) call abort_ice(subname//' ERROR: allocating', &
                                       file=__FILE__, line=__LINE__)
      endif
@@ -1688,10 +1723,30 @@ module ice_dyn_evp1d
      !
      !     stressX_1(i, jhi+g) = stressX_3(nx+1-i, jhi+1-g)
      !
+     ltripoleT = (trim(ns_boundary_type) == 'tripoleT')
+
      ! A centre-located field has no degenerate seam row -- that symmetry
      ! exists only for NEcorner and Nface -- so there is no stage 1 here.
      n_tri_str = 0
-     do g = 1, nghost
+     n_tri_sym = 0
+
+     ! Centre-located, so a different fieldLoc than the velocities but the
+     ! same rule: ioffS is 0 for the U-fold and -1 for the T-fold, giving
+     ! nx+1-i and nx+2-i.  The T-fold again reaches the top physical row,
+     ! sourcing its diagonal partner on that same row -- measured with the
+     ! probe, dst (i, jhi) <- (nx+2-i, jhi).
+     call ice_HaloTripoleParams(field_type_scalar, field_loc_center,        &
+                                ltripoleT, nx_global,                       &
+                                isgnS, ioffS, joffS, iAvgLoS, iAvgHiS, iAvgOffS)
+     if (ltripoleT) then
+        gfirstS = 0
+        jshiftS = 1
+     else
+        gfirstS = 1
+        jshiftS = 0
+     endif
+
+     do g = gfirstS, nghost
      do i = 1, nx
         ! Measured against ice_HaloUpdate_stress on a one-block tripole grid:
         !     dst (i, jhi+g) <- partner (nx+1-i, jhi+1-g)
@@ -1701,12 +1756,12 @@ module ice_dyn_evp1d
         ! the CYCLIC IMAGE, not the ghost: measured i=1 -> 2, where nx+1-i is
         ! 82, the east ghost, whose image is column 2.  Reading the ghost
         ! instead was the whole of the residual the derived mapping left.
-        ip = nx + 1 - i
+        ip = nx + 1 - ioffS - i
         if (ip > nx - nghost) ip = ip - (nx - 2*nghost)
         if (ip < 1 + nghost)  ip = ip + (nx - 2*nghost)
         if (ip < 1 .or. ip > nx) cycle
         sa = ijslot(i  + (jhi + g - 1) * nx)
-        sb = ijslot(ip + (jhi + 1 - g - 1) * nx)
+        sb = ijslot(ip + (jhi + 1 - g - jshiftS - 1) * nx)
         ! ⚠ Both ends must be ACTIVE slots.  The stress arrays are
         ! dimension(nActive_TU_glob); slots above that are the read-only neighbour
         ! tail and have no stress storage at all.  Cells outside
@@ -1714,9 +1769,27 @@ module ice_dyn_evp1d
         ! land there, and indexing them overran f1 by exactly nx*ny-nActive_TU_glob.
         if (sa == 0 .or. sb == 0) cycle
         if (sa > nActive_TU_glob .or. sb > nActive_TU_glob) cycle
-        n_tri_str = n_tri_str + 1
-        tst_d(n_tri_str) = sa
-        tst_s(n_tri_str) = sb
+
+        ! On the T-fold's degenerate row the destination and the source
+        ! share the row, so a sequential list would have the second write
+        ! of a pair read what the first just stored.  A physical column
+        ! there is a symmetric pair: emitted once, both ends written from
+        ! saved values, as the seam does.
+        !
+        ! A GHOST column is not.  The cyclic wrap sends its partner to the
+        ! image, which is physical and is itself a pair end, so the ghost
+        ! has to be copied one-way and before any pair is swapped.
+        if (ltripoleT .and. g == 0 .and. &
+            i > nghost .and. i <= nx - nghost) then
+           if (ip < i) cycle
+           n_tri_sym = n_tri_sym + 1
+           tsy_a(n_tri_sym) = sa
+           tsy_b(n_tri_sym) = sb
+        else
+           n_tri_str = n_tri_str + 1
+           tst_d(n_tri_str) = sa
+           tst_s(n_tri_str) = sb
+        endif
      end do
      end do
 
@@ -1783,12 +1856,13 @@ module ice_dyn_evp1d
 
      use ice_blocks, only: block, get_block
      use ice_domain, only: blocks_ice, nblocks, distrb_info, halo_info
-     use ice_boundary, only: ice_HaloUpdate
+     use ice_boundary, only: ice_HaloUpdate, ice_HaloUpdate_stress
      use ice_gather_scatter, only: gather_global
 
      implicit none
 
      real (kind=dbl_kind), allocatable :: probe(:,:,:), G0(:,:), G1(:,:)
+     real (kind=dbl_kind), allocatable :: p1(:,:,:), p3(:,:,:), H1(:,:), H3(:,:)
      type (block) :: this_block
      integer (kind=int_kind) :: i, j, iblk, ig, jg, is, g, jtop, nbad, ierr
      real (kind=dbl_kind) :: want, got
@@ -1798,7 +1872,9 @@ module ice_dyn_evp1d
      if (trim(ns_boundary_type) /= 'tripole' .and. &
          trim(ns_boundary_type) /= 'tripoleT') return
 
-     allocate(probe(nx_block,ny_block,max_blocks), G0(nx,ny), G1(nx,ny), stat=ierr)
+     allocate(probe(nx_block,ny_block,max_blocks), G0(nx,ny), G1(nx,ny), &
+              p1(nx_block,ny_block,max_blocks), p3(nx_block,ny_block,max_blocks), &
+              H1(nx,ny), H3(nx,ny), stat=ierr)
      if (ierr /= 0) call abort_ice(subname//' ERROR: allocating', &
                                    file=__FILE__, line=__LINE__)
 
@@ -1859,7 +1935,67 @@ module ice_dyn_evp1d
                          ' ghost/seam mismatches=', nbad
      endif
 
-     deallocate(probe, G0, G1, stat=ierr)
+     ! --- the twelve stresses, one diagonal pair stands for all of them ---
+     ! stressp_1 and stressp_3 are partners, so each must carry an id the
+     ! other cannot produce; 500000 separates them.
+     p1(:,:,:) = c0
+     p3(:,:,:) = c0
+     do iblk = 1, nblocks
+        this_block = get_block(blocks_ice(iblk),iblk)
+        do j = 1, ny_block
+        do i = 1, nx_block
+           ig = this_block%i_glob(i)
+           jg = this_block%j_glob(j)
+           if (ig /= 0 .and. jg /= 0) then
+              p1(i,j,iblk) = real(ig,dbl_kind) + 1000.0_dbl_kind*real(jg,dbl_kind)
+              p3(i,j,iblk) = p1(i,j,iblk) + 500000.0_dbl_kind
+           endif
+        end do
+        end do
+     end do
+
+     call gather_global(G0, p1, master_task, distrb_info, grid_ext=.true.)
+     call ice_HaloUpdate_stress(p1, p3, halo_info, field_loc_center, field_type_scalar)
+     call gather_global(H1, p1, master_task, distrb_info, grid_ext=.true.)
+     call gather_global(H3, p3, master_task, distrb_info, grid_ext=.true.)
+
+     if (my_task == master_task) then
+        stressp_1(:) = c0
+        stressp_3(:) = c0
+        do j = 1, ny
+        do i = 1, nx
+           is = ijslot(i + (j-1)*nx)
+           if (is > 0 .and. is <= nActive_TU_glob) then
+              stressp_1(is) = G0(i,j)
+              stressp_3(is) = G0(i,j) + 500000.0_dbl_kind
+           endif
+        end do
+        end do
+
+        call evp1d_tripole_stress()
+
+        jtop = ny - nghost
+        nbad = 0
+        do g = 0, nghost
+        do i = 1, nx
+           j  = jtop + g
+           if (j < 1 .or. j > ny) cycle
+           is = ijslot(i + (j-1)*nx)
+           if (is <= 0 .or. is > nActive_TU_glob) cycle
+           want = H1(i,j)
+           got  = stressp_1(is)
+           if (abs(got - want) > 1.0e-10_dbl_kind) then
+              nbad = nbad + 1
+              if (nbad <= 24) write(nu_diag,*) subname//' STRESS MISMATCH', &
+                 ' i=',i,' j=',j,' evp1d=',got,' halo=',want
+           endif
+        end do
+        end do
+        write(nu_diag,*) subname//' ns_boundary_type=', trim(ns_boundary_type), &
+                         ' stress mismatches=', nbad
+     endif
+
+     deallocate(probe, G0, G1, p1, p3, H1, H3, stat=ierr)
      if (ierr /= 0) call abort_ice(subname//' ERROR: deallocating', &
                                    file=__FILE__, line=__LINE__)
 
