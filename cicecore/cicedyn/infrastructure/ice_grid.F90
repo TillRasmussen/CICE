@@ -2119,7 +2119,13 @@
       call ice_HaloExtrapolate(HTN, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         call gather_global(G_HTN, HTN, master_task, distrb_info, grid_ext=.true.)
+         ! fillValue=c0, not the default spval: blocks that land elimination
+         ! removed are owned by no task, so the gather would stamp 1e30
+         ! into them.  The distributed array leaves those cells at c0,
+         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
+         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
+         call gather_global(G_HTN, HTN, master_task, distrb_info, &
+                            fillValue=c0, grid_ext=.true.)
       endif
       dxN(:,:,:) = HTN(:,:,:)
       call scatter_global(dxE, G_dxE, master_task, distrb_info, &
@@ -2224,7 +2230,13 @@
       call ice_HaloExtrapolate(HTE, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         call gather_global(G_HTE, HTE, master_task, distrb_info, grid_ext=.true.)
+         ! fillValue=c0, not the default spval: blocks that land elimination
+         ! removed are owned by no task, so the gather would stamp 1e30
+         ! into them.  The distributed array leaves those cells at c0,
+         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
+         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
+         call gather_global(G_HTE, HTE, master_task, distrb_info, &
+                            fillValue=c0, grid_ext=.true.)
       endif
       dyE(:,:,:) = HTE(:,:,:)
       call scatter_global(dyU, G_dyU, master_task, distrb_info, &
@@ -3124,7 +3136,13 @@
       call ice_HaloExtrapolate(HTN, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         call gather_global(G_HTN, HTN, master_task, distrb_info, grid_ext=.true.)
+         ! fillValue=c0, not the default spval: blocks that land elimination
+         ! removed are owned by no task, so the gather would stamp 1e30
+         ! into them.  The distributed array leaves those cells at c0,
+         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
+         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
+         call gather_global(G_HTN, HTN, master_task, distrb_info, &
+                            fillValue=c0, grid_ext=.true.)
       endif
       call scatter_global(dxU, work_g2, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
@@ -3238,7 +3256,13 @@
       call ice_HaloExtrapolate(HTE, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         call gather_global(G_HTE, HTE, master_task, distrb_info, grid_ext=.true.)
+         ! fillValue=c0, not the default spval: blocks that land elimination
+         ! removed are owned by no task, so the gather would stamp 1e30
+         ! into them.  The distributed array leaves those cells at c0,
+         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
+         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
+         call gather_global(G_HTE, HTE, master_task, distrb_info, &
+                            fillValue=c0, grid_ext=.true.)
       endif
       call scatter_global(dyU, work_g2, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
