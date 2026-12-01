@@ -19,6 +19,12 @@ smoke          gbox80   8x1        diag1,run1day,bcopen
 smoke          gbox80   8x1        diag1,run1day,bcopen,evp1d     smoke_gbox80_8x1_bcopen_diag1_run1day
 smoke          gbox80   8x1        diag1,run1day,bccyclic
 smoke          gbox80   8x1        diag1,run1day,bccyclic,evp1d     smoke_gbox80_8x1_bccyclic_diag1_run1day
+smoke          gbox80  1x1        diag1,run1day,bctripolet
+smoke          gbox80  1x1        diag1,run1day,bctripolet,evp1d     smoke_gbox80_1x1_bctripolet_diag1_run1day
+smoke          gbox80  8x1        diag1,run1day,bctripolet
+smoke          gbox80  8x1        diag1,run1day,bctripolet,evp1d     smoke_gbox80_8x1_bctripolet_diag1_run1day
+smoke          gbox80  8x1        diag1,run1day,bctripolet,nghost2
+smoke          gbox80  8x1        diag1,run1day,bctripolet,nghost2,evp1d     smoke_gbox80_8x1_bctripolet_diag1_nghost2_run1day
 smoke          gbox80   8x1        diag1,run1day,boxclosed
 smoke          gbox80   8x1        diag1,run1day,boxclosed,evp1d     smoke_gbox80_8x1_boxclosed_diag1_run1day
 smoke          gbox80   8x1        diag1,run1day,bcopen,kmtislands
