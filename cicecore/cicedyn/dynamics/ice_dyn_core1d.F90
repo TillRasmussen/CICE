@@ -200,9 +200,6 @@ module ice_dyn_core1d
       tmp_cxm       = -(c1p5 * htnm1(is) - p5 * htn(is))
       tmp_cym       = -(c1p5 * htem1(is) - p5 * hte(is))
       tmp_strength  = strength(is)
-      ! Taken from the 2-D solver's DminTarea rather than rebuilt as
-      ! deltaminEVP*dxT*dyT: tarea is only equal to dxT*dyT when ice_grid
-      ! forms it that way, which it does not for grid_format='mom_nc'.
       tmp_DminTarea = DminTarea(is)
       tmp_dxhy      = p5 * (hte(is) - htem1(is))
       tmp_dyhx      = p5 * (htn(is) - htnm1(is))
@@ -592,11 +589,6 @@ module ice_dyn_core1d
       tmp_str7_nw = str7(nw(is))
       tmp_str8_sw = str8(sw(is))
 
-      ! divergence of the internal stress tensor
-      ! rheofactU is 1, or 0 where the U cell carries less ice than
-      ! rheo_area_min and free_drift_approx is on.  The 2-D stepu applies it
-      ! here (#1133); #1133 did not reach this kernel, so the two solvers
-      ! disagreed wherever a grid has marginal ice.
       strintx = rheofactU(is)*uarear(is)*(str1(is)+tmp_str2_nw+tmp_str3_sse+tmp_str4_sw)
       strinty = rheofactU(is)*uarear(is)*(str5(is)+tmp_str6_sse+tmp_str7_nw+tmp_str8_sw)
 
@@ -608,8 +600,6 @@ module ice_dyn_core1d
       uvel(is) = (cca*cc1 + ccb*cc2) / ab2 ! m/s
       vvel(is) = (cca*cc2 - ccb*cc1) / ab2
 
-      ! calculate seabed stress component for outputs
-      ! only needed on last iteration.
     enddo                     ! is
     enddo                     ! iseg
 

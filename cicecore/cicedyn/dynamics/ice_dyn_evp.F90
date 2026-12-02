@@ -270,37 +270,30 @@
       use ice_blocks, only: block, get_block, nx_block, ny_block, ns_boundary_type
       use ice_domain, only: nblocks, blocks_ice, halo_info, maskhalo_dyn
       use ice_domain_size, only: max_blocks
-      use ice_flux, only: rdg_conv, rdg_shear, strairxT, strairyT, &
-          strairxU, strairyU, uocn, vocn, ss_tltx, ss_tlty, fmU, &
-          strtltxU, strtltyU, strocnxU, strocnyU, strintxU, strintyU, taubxU, taubyU, &
-          strax, stray, &
-          TbU, hwater, &
-          strairxN, strairyN, fmN, &
-          strtltxN, strtltyN, strocnxN, strocnyN, strintxN, strintyN, taubxN, taubyN, &
-          TbN, &
-          strairxE, strairyE, fmE, &
-          strtltxE, strtltyE, strocnxE, strocnyE, strintxE, strintyE, taubxE, taubyE, &
-          TbE, &
-          stressp_1, stressp_2, stressp_3, stressp_4, &
-          stressm_1, stressm_2, stressm_3, stressm_4, &
-          stress12_1, stress12_2, stress12_3, stress12_4, &
-          stresspT, stressmT, stress12T, &
-          stresspU, stressmU, stress12U
+      use ice_flux, only: rdg_conv, rdg_shear, strairxT, strairyT,          &
+          strairxU, strairyU, uocn, vocn, ss_tltx, ss_tlty, fmU,            &
+          strtltxU, strtltyU, strocnxU, strocnyU, strintxU, strintyU,       &
+          taubxU, taubyU, strax, stray, TbU, hwater,                        &
+          strairxN, strairyN, fmN, strtltxN, strtltyN, strocnxN, strocnyN,  &
+          strintxN, strintyN, taubxN, taubyN, TbN, strairxE, strairyE, fmE, &
+          strtltxE, strtltyE, strocnxE, strocnyE, strintxE, strintyE,       &
+          taubxE, taubyE, TbE, stressp_1, stressp_2, stressp_3, stressp_4,  &
+          stressm_1, stressm_2, stressm_3, stressm_4,                       & 
+          stress12_1, stress12_2, stress12_3, stress12_4, stresspT,         &
+          stressmT, stress12T, stresspU, stressmU, stress12U
       use ice_grid, only: tmask, umask, umaskCD, nmask, emask, uvm, epm, npm, &
-          dxE, dxN, dxT, dxU, dyE, dyN, dyT, dyU, &
-          tarear, uarear, earear, narear, grid_average_X2Y, uarea, &
+          dxE, dxN, dxT, dxU, dyE, dyN, dyT, dyU,                             &
+          tarear, uarear, earear, narear, grid_average_X2Y, uarea,            &
           grid_ice, grid_atm_dynu, grid_atm_dynv, grid_ocn_dynu, grid_ocn_dynv
       use ice_restoring, only: ice_restoring_halo
       use ice_state, only: aice, aiU, aiN, aiE, vice, vsno, uvel, vvel, uvelN, vvelN, &
-          uvelE, vvelE, divu, shear, vort, &
-          aice_init, aice0, aicen, vicen, strength
+          uvelE, vvelE, divu, shear, vort, aice_init, aice0, aicen, vicen, strength
       use ice_timers, only: timer_dynamics, timer_bound, &
           ice_timer_start, ice_timer_stop, timer_evp
-      use ice_dyn_shared, only: evp_algorithm, stack_fields, unstack_fields, &
+      use ice_dyn_shared, only: evp_algorithm, stack_fields, unstack_fields,       &
           DminTarea, visc_method, deformations, deformationsC_T, deformationsCD_T, &
-          strain_rates_U, dxhy, dyhx, cxp, cyp, cxm, cym, &
-          iceTmask, iceUmask, iceEmask, iceNmask, &
-          dyn_haloUpdate, fld2, fld3, fld4
+          strain_rates_U, dxhy, dyhx, cxp, cyp, cxm, cym, iceTmask, iceUmask,      &
+          iceEmask, iceNmask, dyn_haloUpdate, fld2, fld3, fld4
       use ice_dyn_evp1d, only: dyn_evp1d_run
 
       real (kind=dbl_kind), intent(in) :: &
@@ -393,9 +386,9 @@
          do i = 1, nx_block
             rdg_conv (i,j,iblk) = c0
             rdg_shear(i,j,iblk) = c0
-            divu (i,j,iblk) = c0
-            shear(i,j,iblk) = c0
-            vort (i,j,iblk) = c0
+            divu     (i,j,iblk) = c0
+            shear    (i,j,iblk) = c0
+            vort     (i,j,iblk) = c0
          enddo
          enddo
 
@@ -1020,8 +1013,8 @@
 
             !$OMP PARALLEL DO PRIVATE(iblk)
             do iblk = 1, nblocks
-               call stressC_T (nx_block           , ny_block            , &
-                                                    icellT        (iblk), &
+               call stressC_T (nx_block            , ny_block            , &
+                                                     icellT        (iblk), &
                                indxTi      (:,iblk), indxTj      (:,iblk), &
                                uvelE     (:,:,iblk), vvelE     (:,:,iblk), &
                                uvelN     (:,:,iblk), vvelN     (:,:,iblk), &
@@ -1534,7 +1527,7 @@
          indxTi   , & ! compressed index in i-direction
          indxTj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          strength , & ! ice strength (N/m)
          uvel     , & ! x-component of velocity (m/s)
          vvel     , & ! y-component of velocity (m/s)
@@ -1553,7 +1546,7 @@
          stressm_1, stressm_2, stressm_3, stressm_4 , & ! sigma11-sigma22
          stress12_1,stress12_2,stress12_3,stress12_4    ! sigma12
 
-      real (kind=dbl_kind), dimension(nx_block,ny_block,8), intent(out) :: &
+      real (kind=dbl_kind), dimension(nx_block,ny_block,8), intent(out) ::  &
          str          ! stress combinations
 
       ! local variables
@@ -1569,7 +1562,6 @@
         zetax2ne, zetax2nw, zetax2se, zetax2sw    , & ! 2 x zeta (bulk visc)
         etax2ne, etax2nw, etax2se, etax2sw        , & ! 2 x eta (shear visc)
         rep_prsne, rep_prsnw, rep_prsse, rep_prssw, & ! replacement pressure
-!        puny                                      , & ! puny
         ssigpn, ssigps, ssigpe, ssigpw            , &
         ssigmn, ssigms, ssigme, ssigmw            , &
         ssig12n, ssig12s, ssig12e, ssig12w        , &
@@ -1831,7 +1823,7 @@
          indxTi   , & ! compressed index in i-direction
          indxTj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvelE    , & ! x-component of velocity (m/s) at the E point
          vvelE    , & ! y-component of velocity (m/s) at the E point
          uvelN    , & ! x-component of velocity (m/s) at the N point
@@ -1958,7 +1950,7 @@
       use ice_dyn_shared, only: visc_replpress, &
                                 visc_method, deltaminEVP
 
-      integer (kind=int_kind), intent(in) :: &
+      integer (kind=int_kind), intent(in) ::    &
          nx_block, ny_block, & ! block dimensions
          icellU                ! no. of cells where iceUmask = 1
 
@@ -2043,7 +2035,7 @@
       use ice_dyn_shared, only: strain_rates_T, &
                                 visc_replpress
 
-      integer (kind=int_kind), intent(in) :: &
+      integer (kind=int_kind), intent(in) ::    &
          nx_block, ny_block, & ! block dimensions
          icellT                ! no. of cells where iceTmask = .true.
 
@@ -2051,7 +2043,7 @@
          indxTi   , & ! compressed index in i-direction
          indxTj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvelE    , & ! x-component of velocity (m/s) at the E point
          vvelE    , & ! y-component of velocity (m/s) at the N point
          uvelN    , & ! x-component of velocity (m/s) at the E point
@@ -2151,7 +2143,7 @@
       use ice_dyn_shared, only: visc_replpress, &
                                 visc_method, deltaminEVP
 
-      integer (kind=int_kind), intent(in) :: &
+      integer (kind=int_kind), intent(in) ::    &
          nx_block, ny_block, & ! block dimensions
          icellU                ! no. of cells where iceUmask = 1
 
@@ -2159,7 +2151,7 @@
          indxUi   , & ! compressed index in i-direction
          indxUj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uarea    , & ! area of U-cell (m^2)
          zetax2U  , & ! 2*zeta at U point
          etax2U   , & ! 2*eta at U point
@@ -2256,8 +2248,8 @@
 
 
       integer (kind=int_kind), intent(in) :: &
-         nx_block, ny_block, & ! block dimensions
-         icell                 ! no. of cells where epm (or npm) = 1
+         nx_block, ny_block,                 & ! block dimensions
+         icell                                 ! no. of cells where epm (or npm) = 1
 
       integer (kind=int_kind), dimension (nx_block*ny_block), intent(in) :: &
          indxi   , & ! compressed index in i-direction
@@ -2289,7 +2281,7 @@
       do ij = 1, icell
          i = indxi(ij)
          j = indxj(ij)
-         strintx(i,j) = rheofactE(i,j) * arear(i,j) * &
+         strintx(i,j) = rheofactE(i,j) * arear(i,j) *                      &
               ( p5 * dyE(i,j)  * ( stressp(i+1,j  )  - stressp (i  ,j  ) ) &
               + (p5/ dyE(i,j)) * ( (dyT(i+1,j  )**2) * stressm (i+1,j  )   &
                                   -(dyT(i  ,j  )**2) * stressm (i  ,j  ) ) &
@@ -2319,7 +2311,7 @@
          indxi   , & ! compressed index in i-direction
          indxj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          dxE     , & ! width of E or N-cell through the middle (m)
          dyE     , & ! height of E or N-cell through the middle (m)
          dxU     , & ! width of T or U-cell through the middle (m)
@@ -2375,7 +2367,7 @@
          indxi   , & ! compressed index in i-direction
          indxj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          dxN     , & ! width of E or N-cell through the middle (m)
          dyN     , & ! height of E or N-cell through the middle (m)
          dxT     , & ! width of T or U-cell through the middle (m)
@@ -2401,7 +2393,7 @@
       do ij = 1, icell
          i = indxi(ij)
          j = indxj(ij)
-         strintx(i,j) = rheofactN(i,j) * arear(i,j) * &
+         strintx(i,j) = rheofactN(i,j) * arear(i,j) *                      &
               ( p5 * dyN(i,j)  * ( stressp(i  ,j  )  - stressp (i-1,j  ) ) &
               + (p5/ dyN(i,j)) * ( (dyU(i  ,j  )**2) * stressm (i  ,j  )   &
                                   -(dyU(i-1,j  )**2) * stressm (i-1,j  ) ) &
@@ -2431,7 +2423,7 @@
          indxi   , & ! compressed index in i-direction
          indxj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          dxN     , & ! width of E or N-cell through the middle (m)
          dyN     , & ! height of E or N-cell through the middle (m)
          dxT     , & ! width of T or U-cell through the middle (m)
@@ -2439,7 +2431,7 @@
          arear   , & ! earear or narear
          rheofactN   ! 1, except 0 where aiN <= rheo_area_min
 
-      real (kind=dbl_kind), optional, dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), optional, dimension (nx_block,ny_block), intent(in) ::  &
          stressp , & ! stressp  (U or T) used for strinty calculation
          stressm , & ! stressm  (U or T) used for strinty calculation
          stress12    ! stress12 (U or T) used for strinty calculation
@@ -2457,7 +2449,7 @@
       do ij = 1, icell
          i = indxi(ij)
          j = indxj(ij)
-         strinty(i,j) = rheofactN(i,j) * arear(i,j) * &
+         strinty(i,j) = rheofactN(i,j) * arear(i,j) *                      &
               ( p5 * dxN(i,j)  * ( stressp(i  ,j+1)  - stressp (i  ,j  ) ) &
               - (p5/ dxN(i,j)) * ( (dxT(i  ,j+1)**2) * stressm (i  ,j+1)   &
                                   -(dxT(i  ,j  )**2) * stressm (i  ,j  ) ) &

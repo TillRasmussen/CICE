@@ -2230,11 +2230,6 @@
       call ice_HaloExtrapolate(HTE, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         ! fillValue=c0, not the default spval: blocks that land elimination
-         ! removed are owned by no task, so the gather would stamp 1e30
-         ! into them.  The distributed array leaves those cells at c0,
-         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
-         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
          call gather_global(G_HTE, HTE, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
       endif
@@ -5358,7 +5353,7 @@
                             - work_g2(3,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       latn_bounds(1,:,:,:) = work1(:,:,:)
@@ -5371,7 +5366,7 @@
                                     - work_g2(i,ny_global-2)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       latn_bounds(3,:,:,:) = work1(:,:,:)
@@ -5388,7 +5383,7 @@
                             - work_g2(3,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       latn_bounds(4,:,:,:) = work1(:,:,:)
@@ -5403,7 +5398,7 @@
                             - work_g2(3,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lonn_bounds(1,:,:,:) = work1(:,:,:)
@@ -5416,7 +5411,7 @@
                                     - work_g2(i,ny_global-2)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lonn_bounds(3,:,:,:) = work1(:,:,:)
@@ -5433,7 +5428,7 @@
                             - work_g2(3,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lonn_bounds(4,:,:,:) = work1(:,:,:)
@@ -5448,7 +5443,7 @@
                             - work_g2(i,3)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       late_bounds(1,:,:,:) = work1(:,:,:)
@@ -5465,7 +5460,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       late_bounds(2,:,:,:) = work1(:,:,:)
@@ -5478,7 +5473,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       late_bounds(3,:,:,:) = work1(:,:,:)
@@ -5493,7 +5488,7 @@
                             - work_g2(i,3)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lone_bounds(1,:,:,:) = work1(:,:,:)
@@ -5510,7 +5505,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lone_bounds(2,:,:,:) = work1(:,:,:)
@@ -5523,7 +5518,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lone_bounds(3,:,:,:) = work1(:,:,:)

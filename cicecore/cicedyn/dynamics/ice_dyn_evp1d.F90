@@ -29,22 +29,15 @@ module ice_dyn_evp1d
   !- private routines ----------------------------------------------------------
 
   !- private vars --------------------------------------------------------------
-  ! nx and ny are module variables for arrays after gather (G_*) Dimension according to CICE is
-  ! nx_global+2*nghost, ny_global+2*nghost
-  ! nactive are number of active points (both t and u). nStored_TU_glob is number of active
-  integer(kind=int_kind), save :: nx, ny, nActive_TU_glob, nStored_TU_glob
-  ! Visit lists for the kernels, as runs of consecutive slots rather than a
-  ! list of cells.  Slots are numbered with i innermost over ocean cells, so a
-  ! run is a span of adjacent cells in one row: measured on tx1, 98% of the
-  ! west neighbours inside a run are exactly is-1, and the mean run is 50
-  ! cells long.  A run carries no per-cell indirection and no skip test, so
-  ! the inner loop is dense and branch free.
-  ! Still a visit list, NOT a compacted layout: the twelve stresses are
-  ! persistent subcycle state and the static metrics cannot be permuted at
-  ! all, so nothing moves -- only the traversal changes.
-  integer(kind=int_kind), save :: nSegT = 0, nSegU = 0
+  ! nactive are number of active points (both t and u). nStored_TU_glob is number of allocated (nActive_TU+
+  integer(kind=int_kind), save :: nx, ny,                          & ! nx_global+2*nghost, ny_global+2*nghost 
+                                 nActive_TU_glob, nStored_TU_glob    ! nactive are number of active points (both t and u). 
+                                                                     ! nStored_TU_glob is (nActive_TU_glob+nActive_neigbours))
+  ! Segments for looping without if statmes (skipme). Creates two loops. Not sure if this is the best paralellization but it skips
+  ! all inactive points
+  integer(kind=int_kind), save :: nSegT = 0, nSegU = 0                   ! Number of segments
   logical(kind=log_kind), save :: first_segment = .true.
-  integer(kind=int_kind), allocatable, dimension(:) :: segTlo, segThi, &
+  integer(kind=int_kind), allocatable, dimension(:) :: segTlo, segThi, & ! Start and n point of each segment
                                                        segUlo, segUhi
 
   ! indexes
@@ -1122,16 +1115,6 @@ module ice_dyn_evp1d
      ! Marks every cell the 1-D solver touches -- each active T cell, plus the
      ! six neighbours its kernels read -- and counts them.  The marks stay in
      ! ijslot for convert_2d_1d_init, which turns them into slot numbers.
-     !
-     ! This replaces a sorted-merge union of seven index vectors built from
-     ! i + (j-1)*nx arithmetic.  That arithmetic has no way to say "there is no
-     ! such neighbour": at i == nx the (+1,.) directions wrapped round into the
-     ! next row, and at j == ny they ran off the end of the grid entirely, so
-     ! the union carried indices naming cells that do not exist.  A scan with
-     ! explicit bounds guards cannot generate them.  It is how set_neighbours
-     ! builds dynNbr for the compressed 2-D layout, and the point of doing it
-     ! the same way here is that the two solvers then agree by construction
-     ! rather than by two separate pieces of index arithmetic agreeing.
 
      implicit none
 
@@ -1152,9 +1135,6 @@ module ice_dyn_evp1d
      do is = 1, nActive_TU_glob
         i = indxti(is)
         j = indxtj(is)
-        ! No trailing backslashes in these comments: .F90 is preprocessed and
-        ! cpp splices a line ending in one into the comment above it, which
-        ! silently deletes the call.
         call mark_cell(i    , j    )   ! ( 0,  0) this cell
         ! the U points stress_1d reads
         call mark_cell(i - 1, j    )   ! (-1,  0)
@@ -1359,40 +1339,15 @@ module ice_dyn_evp1d
      ! written, or the corners come out wrong.  Running the fold first
      ! let the cyclic pass overwrite it at the two ghost columns with an
      ! unfolded source and sgn +1 -- measured on gbox80 tripoleT as the
-     ! four corner cells (ghost columns x seam row and north ghost row).
      ltripoleT = (trim(ns_boundary_type) == 'tripoleT')
 
      if (ltripoleT .or. trim(ns_boundary_type) == 'tripole') then
         call tripole_sweep(domark)
 
-        ! u(i, jhi+g) = -u(nx-i, jhi-g).  The source row is jhi-g, NOT the seam,
-        ! so these are independent of the seam symmetry and may run either side
-        ! of it.
-        !
-        ! ⚠ i runs to nx-1, not nx-2.  The earlier bound assumed the cyclic
-        ! pass would fill what the fold skipped, but cyclic writes only the
-        ! GHOST columns 1 and nx -- column nx-1 is PHYSICAL, so nothing wrote
-        ! (nx-1, jhi+g) at all, and (1, jhi+g) then inherited that stale value
-        ! cyclically.  Measured as the entire residual: with ndte=1 the only
-        ! cells differing from the 2-D solver were uvel and vvel at exactly
-        ! those two.
-        !
-        ! At i = nx-1 the mirror column nx-i is 1, a ghost.  Under a cyclic
-        ! east-west boundary that ghost IS column nx-1, so the source is taken
-        ! there directly rather than relying on the cyclic pass having run.
-        ! Without cyclic there is no such image and the column is left to the
-        ! old behaviour.
-        ! The mirror column and the sign come from ice_boundary, so the two
-        ! folds differ only in what that routine reports: ioff is 1 for the
-        ! U-fold and 0 for the T-fold, giving nx-i and nx+1-i.
         call ice_HaloTripoleParams(field_type_vector, field_loc_NEcorner,  &
                                    ltripoleT, nx_global,                   &
                                    isgn, ioff, joff, iAvgLo, iAvgHi, iAvgOff)
 
-        ! The T-fold folds through ny_global rather than along its north
-        ! edge, so it sources a row further in and rewrites the top physical
-        ! row as well as the ghosts.  Measured against ice_HaloUpdate on the
-        ! 80x80 box: dst (i, jhi+g) <- (nx+1-i, jhi-g-1) for g from 0.
         if (ltripoleT) then
            gfirst = 0
            jshift = 1
@@ -1402,9 +1357,6 @@ module ice_dyn_evp1d
         endif
 
         do g = gfirst, nghost
-        ! ⚠ to nx, not nx-1.  The east ghost column is a fold destination
-        ! like any other; stopping short left it to the cyclic pass, which
-        ! has no fold and no sign.
         do i = 1, nx
            isrc = nx + 1 - ioff - i
            if (isrc < 1 + nghost) then
@@ -1463,12 +1415,6 @@ module ice_dyn_evp1d
   subroutine halo_point(id, jd, i1, j1, i2, j2, w, domark, sgn)
      ! Mark, or append, one halo point.
      !
-     ! Marking is what lets the append succeed: these cells are the halo
-     ! update's own inputs and outputs, and a ghost whose interior neighbour
-     ! is land is reached by no kernel, so without marking it has no slot and
-     ! the point would be dropped.  The 2-D halo fills it regardless, which is
-     ! where evp1d used to differ.
-
      implicit none
 
      integer(kind=int_kind), intent(in) :: id, jd, i1, j1, i2, j2, w
@@ -1504,10 +1450,6 @@ module ice_dyn_evp1d
      halo_bc_s1 (n_halo_bc) = s1
      halo_bc_s2 (n_halo_bc) = s2
      halo_bc_w  (n_halo_bc) = real(w, kind=dbl_kind)
-     ! +1 everywhere unless the caller says otherwise.  A tripole fold
-     ! negates both velocity components across the seam and the entry form
-     ! had no way to say so.  x*1.0 is exact, so this changes nothing on any
-     ! configuration that never passes sgn.
      halo_bc_sgn(n_halo_bc) = c1
      if (present(sgn)) halo_bc_sgn(n_halo_bc) = sgn
 
@@ -1522,9 +1464,6 @@ module ice_dyn_evp1d
 
      character(len=*), parameter :: subname = '(evp1d_halo_update)'
 
-! One sequential pass over the list built in halo_sweep.  Not parallelised
-! and not to be: north/south destinations are east/west sources at the
-! corners, so the entries are order-dependent.  See halo_sweep.
      do is = 1, n_halo_bc
         uvel(halo_bc_dst(is)) = halo_bc_sgn(is) *                           &
                                (uvel(halo_bc_s1(is)) + halo_bc_w(is) *      &
@@ -1542,22 +1481,6 @@ module ice_dyn_evp1d
 
   subroutine evp1d_tripole_seam()
 
-     ! Symmetry ALONG the tripole seam row, applied before the halo list.
-     !
-     ! ⚠ This cannot be a halo_bc entry, for two independent reasons:
-     !
-     !   the arithmetic.  An entry computes sgn*(s1 + w*(s1-s2)); the seam
-     !   needs p5*(x1-x2), and solving the coefficients for that gives
-     !   sgn = 0.  Two independent coefficients would be required.
-     !
-     !   the ordering.  Both ends of a pair are written FROM THE ORIGINAL
-     !   PAIR.  The halo list is applied sequentially and deliberately so --
-     !   its north/south entries read ghosts the east/west ones just wrote --
-     !   so the second write of a pair would read the first's result.
-     !
-     ! Visiting each pair once and writing both ends from saved locals is
-     ! what makes it correct.
-     !
      ! Mapping measured against the 2-D halo on a one-block tripole grid,
      ! not transcribed from ice_boundary: for a pair (i, nx-i) on row jhi,
      !     xavg = p5*(u(i) - u(nx-i)),  u(i) = xavg,  u(nx-i) = -xavg
@@ -1621,12 +1544,6 @@ module ice_dyn_evp1d
 
      character(len=*), parameter :: subname = '(evp1d_tripole_stress)'
 
-     ! ⚠ A one-way copy into the GHOST, not a swap: the handler fills
-     ! array1's ghost cells from array2's interior and leaves the interior
-     ! alone.  Both partners are read before either is written, because the
-     ! two directed updates of a pair would otherwise see each other.
-     ! one-way first: a ghost destination must read its partner before
-     ! any pair on the degenerate row is swapped.
      do k = 1, n_tri_str
         d  = tst_d(k)
         sr = tst_s(k)
@@ -1704,9 +1621,6 @@ module ice_dyn_evp1d
         end do
         call mark_cell(nx/2  , jhi)
         call mark_cell(nx - 1, jhi)
-        ! and the ghost rows the stress fold writes, plus their sources.
-        ! Columns only within calc_2d_indices_init's range: marking outside
-        ! it just grows the read-only tail, which the stresses cannot index.
         do g = 1, nghost
         do i = 1 + nghost, nx - nghost + 1
            call mark_cell(i, jhi + g)
@@ -1717,8 +1631,6 @@ module ice_dyn_evp1d
      endif
 
      if (.not. allocated(tri_a)) then
-        ! nghost+1 rows, not nghost: the T-fold reaches the top physical
-        ! row as well as the ghosts.
         allocate(tri_a(nx), tri_b(nx), tri_neg(2), tsy_a(nx), tsy_b(nx), &
                  tst_d(nx*(nghost+1)), tst_s(nx*(nghost+1)), stat=ierr)
         if (ierr /= 0) call abort_ice(subname//' ERROR: allocating', &
@@ -1733,16 +1645,9 @@ module ice_dyn_evp1d
      !
      ltripoleT = (trim(ns_boundary_type) == 'tripoleT')
 
-     ! A centre-located field has no degenerate seam row -- that symmetry
-     ! exists only for NEcorner and Nface -- so there is no stage 1 here.
      n_tri_str = 0
      n_tri_sym = 0
 
-     ! Centre-located, so a different fieldLoc than the velocities but the
-     ! same rule: ioffS is 0 for the U-fold and -1 for the T-fold, giving
-     ! nx+1-i and nx+2-i.  The T-fold again reaches the top physical row,
-     ! sourcing its diagonal partner on that same row -- measured with the
-     ! probe, dst (i, jhi) <- (nx+2-i, jhi).
      call ice_HaloTripoleParams(field_type_scalar, field_loc_center,        &
                                 ltripoleT, nx_global,                       &
                                 isgnS, ioffS, joffS, iAvgLoS, iAvgHiS, iAvgOffS)
@@ -1756,37 +1661,15 @@ module ice_dyn_evp1d
 
      do g = gfirstS, nghost
      do i = 1, nx
-        ! Measured against ice_HaloUpdate_stress on a one-block tripole grid:
-        !     dst (i, jhi+g) <- partner (nx+1-i, jhi+1-g)
-        ! verified i=8 -> 75, i=15 -> 68, i=78 -> 5, source row jhi.
-        !
-        ! ⚠ At the ends nx+1-i leaves the physical range and the handler uses
-        ! the CYCLIC IMAGE, not the ghost: measured i=1 -> 2, where nx+1-i is
-        ! 82, the east ghost, whose image is column 2.  Reading the ghost
-        ! instead was the whole of the residual the derived mapping left.
         ip = nx + 1 - ioffS - i
         if (ip > nx - nghost) ip = ip - (nx - 2*nghost)
         if (ip < 1 + nghost)  ip = ip + (nx - 2*nghost)
         if (ip < 1 .or. ip > nx) cycle
         sa = ijslot(i  + (jhi + g - 1) * nx)
         sb = ijslot(ip + (jhi + 1 - g - jshiftS - 1) * nx)
-        ! ⚠ Both ends must be ACTIVE slots.  The stress arrays are
-        ! dimension(nActive_TU_glob); slots above that are the read-only neighbour
-        ! tail and have no stress storage at all.  Cells outside
-        ! calc_2d_indices_init's range -- the ghost COLUMNS i=1 and i=nx --
-        ! land there, and indexing them overran f1 by exactly nx*ny-nActive_TU_glob.
         if (sa == 0 .or. sb == 0) cycle
         if (sa > nActive_TU_glob .or. sb > nActive_TU_glob) cycle
 
-        ! On the T-fold's degenerate row the destination and the source
-        ! share the row, so a sequential list would have the second write
-        ! of a pair read what the first just stored.  A physical column
-        ! there is a symmetric pair: emitted once, both ends written from
-        ! saved values, as the seam does.
-        !
-        ! A GHOST column is not.  The cyclic wrap sends its partner to the
-        ! image, which is physical and is itself a pair end, so the ghost
-        ! has to be copied one-way and before any pair is swapped.
         if (ltripoleT .and. g == 0 .and. &
             i > nghost .and. i <= nx - nghost) then
            if (ip < i) cycle
@@ -1801,10 +1684,6 @@ module ice_dyn_evp1d
      end do
      end do
 
-       ! The seam rule comes from ice_boundary rather than being restated
-       ! here: same isign, same pair range, same partner index, so the 1-D
-       ! and 2-D paths cannot drift.  It speaks in physical global indices,
-       ! which become slot indices by adding nghost.
        call ice_HaloTripoleParams(field_type_vector, field_loc_NEcorner,   &
                                   (trim(ns_boundary_type) == 'tripoleT'),  &
                                   nx_global, tri_isign, ioff, joff,        &
@@ -1827,9 +1706,6 @@ module ice_dyn_evp1d
              tri_b(n_tri_pair) = sb
           end do
 
-          ! The columns the reflection maps onto themselves have no distinct
-          ! partner; the 2-D halo returns them negated.  Found from the same
-          ! rule rather than named outright.
           do ig = 1, nx_global
              ip = nx_global + iAvgOff - ig
              if (ip < 1        ) ip = ip + nx_global
@@ -1856,11 +1732,6 @@ module ice_dyn_evp1d
 
 #ifdef TRIPOLE_PROBE
   subroutine evp1d_tripole_probe()
-
-     ! Does evp1d's fold agree with ice_boundary's?  Give every cell a
-     ! unique id, fold it both ways, and compare.  A mismatch names the
-     ! cell the 1-D map read from, which is what the original mapping was
-     ! measured by hand to find.  Runs at init, while ijslot is alive.
 
      use ice_blocks, only: block, get_block
      use ice_domain, only: blocks_ice, nblocks, distrb_info, halo_info
@@ -1943,9 +1814,6 @@ module ice_dyn_evp1d
                          ' ghost/seam mismatches=', nbad
      endif
 
-     ! --- the twelve stresses, one diagonal pair stands for all of them ---
-     ! stressp_1 and stressp_3 are partners, so each must carry an id the
-     ! other cannot produce; 500000 separates them.
      p1(:,:,:) = c0
      p3(:,:,:) = c0
      do iblk = 1, nblocks

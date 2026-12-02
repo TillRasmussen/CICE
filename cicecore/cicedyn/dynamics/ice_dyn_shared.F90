@@ -24,18 +24,16 @@
 
       implicit none
       private
-      public :: set_evp_parameters, stepu, stepuv_CD, stepu_C, stepv_C, &
+      public :: set_evp_parameters, stepu, stepuv_CD, stepu_C, stepv_C,              &
                 principal_stress, init_dyn_shared, dyn_prep1, dyn_prep2, dyn_finish, &
-                seabed_stress_factor_LKD, seabed_stress_factor_prob, &
-                deformations, deformationsC_T, deformationsCD_T, &
-                strain_rates, strain_rates_T, strain_rates_U, &
-                visc_replpress, &
-                dyn_haloUpdate, &
-                stack_fields, unstack_fields
+                seabed_stress_factor_LKD, seabed_stress_factor_prob,                 &
+                deformations, deformationsC_T, deformationsCD_T,                     &
+                strain_rates, strain_rates_T, strain_rates_U,                        &
+                visc_replpress, dyn_haloUpdate, stack_fields, unstack_fields
 
       ! namelist parameters
 
-      integer (kind=int_kind), public :: &
+      integer (kind=int_kind), public ::  &
          kdyn       , & ! type of dynamics ( -1, 0 = off, 1 = evp, 2 = eap , 3 = vp)
          kridge     , & ! set to "-1" to turn off ridging
          ndte           ! number of subcycles
@@ -44,7 +42,7 @@
          coriolis   , & ! 'constant', 'zero', or 'latitude'
          ssh_stress     ! 'geostrophic' or 'coupled'
 
-      logical (kind=log_kind), public :: &
+      logical (kind=log_kind), public ::  &
          revised_evp, & ! if true, use revised evp procedure
          free_drift_approx ! if true, set internal stress to 0 for small areas
 
@@ -52,7 +50,7 @@
          evp_algorithm  ! standard_2d = 2D org version (standard)
                         ! shared_mem_1d = 1d without mpi call and refactorization to 1d
 
-      real (kind=dbl_kind), public :: &
+      real (kind=dbl_kind), public ::     &
          dyn_area_min,& ! minimum ice area concentration to activate dynamics
          dyn_mass_min,& ! minimum ice mass to activate dynamics (kg/m^2)
          elasticDamp    ! coefficient for calculating the parameter E, elastic damping parameter
@@ -67,9 +65,9 @@
 
       real (kind=dbl_kind), parameter, public :: &
          rheo_area_min = 1e-3_dbl_kind, & ! minimum ice area concentration to activate rheology
-         u0    = 5e-5_dbl_kind        , & ! residual velocity for seabed stress (m/s)
-         cosw  = c1                   , & ! cos(ocean turning angle)  ! turning angle = 0
-         sinw  = c0                       ! sin(ocean turning angle)  ! turning angle = 0
+         u0            = 5e-5_dbl_kind, & ! residual velocity for seabed stress (m/s)
+         cosw          = c1           , & ! cos(ocean turning angle)  ! turning angle = 0
+         sinw          = c0               ! sin(ocean turning angle)  ! turning angle = 0
 
       real (kind=dbl_kind), public :: &
          revp        , & ! 0 for classic EVP, 1 for revised EVP
@@ -131,14 +129,14 @@
          dyhx       ! 0.5*(HTN(i,j) - HTS(i,j)) = 0.5*(HTN(i,j) - HTN(i,j-1))
 
       ! ice isotropic tensile strength parameter
-      real (kind=dbl_kind), public :: &
+      real (kind=dbl_kind), public ::    &
          Ktens               ! T=Ktens*P (tensile strength: see Konig and Holland, 2010)
 
       ! seabed (basal) stress parameters and settings
       logical (kind=log_kind), public :: &
          seabed_stress       ! if true, seabed stress for landfast on
 
-      real (kind=dbl_kind), public :: &
+      real (kind=dbl_kind), public ::    &
          k1              , & ! 1st free parameter for seabed1 grounding parameterization
          k2              , & ! second free parameter (N/m^3) for seabed1 grounding parametrization
          alphab          , & ! alphab=Cb factor in Lemieux et al 2015
@@ -626,16 +624,16 @@
          indxXi  , & ! compressed index in i-direction on X grid, grid depends on call
          indxXj      ! compressed index in j-direction
 
-      logical (kind=log_kind), dimension (nx_block,ny_block), intent(in) :: &
+      logical (kind=log_kind), dimension (nx_block,ny_block), intent(in) ::  &
          Xmask       ! land/boundary mask, thickness (X-grid-cell)
 
-      logical (kind=log_kind), dimension (nx_block,ny_block), intent(in) :: &
+      logical (kind=log_kind), dimension (nx_block,ny_block), intent(in) ::  &
          iceTmask    ! ice extent mask (T-cell)
 
       logical (kind=log_kind), dimension (nx_block,ny_block), intent(inout) :: &
          iceXmask    ! ice extent mask (X-grid-cell)
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::     &
          aiX     , & ! ice fraction on u-grid (X grid)
          Xmass   , & ! total mass of ice and snow (X grid)
          fcor    , & ! Coriolis parameter (1/s)
@@ -649,7 +647,7 @@
       real (kind=dbl_kind), intent(in) :: &
          dt          ! time step
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out) ::   &
          TbU,      & ! seabed stress factor (N/m^2)
          uvel_init,& ! x-component of velocity (m/s), beginning of time step
          vvel_init,& ! y-component of velocity (m/s), beginning of time step
@@ -683,7 +681,7 @@
       integer (kind=int_kind) :: &
          i, j, ij
 
-      real (kind=dbl_kind) :: &
+      real (kind=dbl_kind) ::    &
          gravit
 
       logical (kind=log_kind), dimension(nx_block,ny_block) :: &
@@ -859,7 +857,7 @@
          indxUi  , & ! compressed index in i-direction
          indxUj      ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          TbU,      & ! seabed stress factor (N/m^2)
          uvel_init,& ! x-component of velocity (m/s), beginning of timestep
          vvel_init,& ! y-component of velocity (m/s), beginning of timestep
@@ -875,7 +873,7 @@
          uarear  , & ! 1/uarea
          rheofactU   ! 1, except 0 where aiU <= rheo_area_min
 
-      real (kind=dbl_kind), dimension(nx_block,ny_block,8), intent(in) :: &
+      real (kind=dbl_kind), dimension(nx_block,ny_block,8), intent(in) ::   &
          str         ! temporary
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout) :: &
@@ -985,7 +983,7 @@
          indxi   , & ! compressed index in i-direction
          indxj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          Tb,       & ! seabed stress factor (N/m^2)
          uvel_init,& ! x-component of velocity (m/s), beginning of timestep
          vvel_init,& ! y-component of velocity (m/s), beginning of timestep
@@ -1009,7 +1007,7 @@
          taubx   , & ! seabed stress, x-direction (N/m^2)
          tauby       ! seabed stress, y-direction (N/m^2)
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          Cw          ! ocean-ice neutral drag coefficient
 
       ! local variables
@@ -1100,7 +1098,7 @@
          indxi   , & ! compressed index in i-direction
          indxj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          Tb,       & ! seabed stress factor (N/m^2)
          uvel_init,& ! x-component of velocity (m/s), beginning of timestep
          aiE     , & ! ice fraction on E-grid
@@ -1199,7 +1197,7 @@
          indxi   , & ! compressed index in i-direction
          indxj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          Tb,       & ! seabed stress factor (N/m^2)
          vvel_init,& ! y-component of velocity (m/s), beginning of timestep
          aiN     , & ! ice fraction on N-grid
@@ -1297,7 +1295,7 @@
          indxUi  , & ! compressed index in i-direction
          indxUj      ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvel    , & ! x-component of velocity (m/s)
          vvel    , & ! y-component of velocity (m/s)
          uocn    , & ! ocean current, x-direction (m/s)
@@ -1309,7 +1307,7 @@
          strocnx , & ! ice-ocean stress, x-direction
          strocny     ! ice-ocean stress, y-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          Cw          ! ocean-ice neutral drag coefficient
 
       ! local variables
@@ -1317,7 +1315,7 @@
       integer (kind=int_kind) :: &
          i, j, ij
 
-      real (kind=dbl_kind) :: &
+      real (kind=dbl_kind) ::    &
          vrel    , & !
          rhow        !
 
@@ -1774,7 +1772,7 @@
          indxTi   , & ! compressed index in i-direction
          indxTj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvel     , & ! x-component of velocity (m/s)
          vvel     , & ! y-component of velocity (m/s)
          dxT      , & ! width of T-cell through the middle (m)
@@ -1787,7 +1785,7 @@
          cxm      , & ! 0.5*HTN - 1.5*HTS
          tarear       ! 1/tarea
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout) ::  &
          vort     , & ! vorticity (1/s)
          shear    , & ! strain rate II component (1/s)
          divu     , & ! strain rate I component, velocity divergence (1/s)
@@ -1904,7 +1902,7 @@
          indxTi   , & ! compressed index in i-direction
          indxTj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvelE    , & ! x-component of velocity (m/s) at the E point
          vvelE    , & ! y-component of velocity (m/s) at the N point
          uvelN    , & ! x-component of velocity (m/s) at the E point
@@ -2304,7 +2302,7 @@
          indxTi   , & ! compressed index in i-direction
          indxTj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvelE    , & ! x-component of velocity (m/s) at the E point
          vvelE    , & ! y-component of velocity (m/s) at the N point
          uvelN    , & ! x-component of velocity (m/s) at the E point
@@ -2314,7 +2312,7 @@
          dxT      , & ! width of T-cell through the middle (m)
          dyT          ! height of T-cell through the middle (m)
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out):: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out)::     &
          divT     , & ! divergence at T point
          tensionT , & ! tension at T point
          shearT   , & ! shear at T point
@@ -2383,7 +2381,7 @@
          indxTi   , & ! compressed index in i-direction
          indxTj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvelE    , & ! x-component of velocity (m/s) at the E point
          vvelE    , & ! y-component of velocity (m/s) at the N point
          uvelN    , & ! x-component of velocity (m/s) at the E point
@@ -2393,7 +2391,7 @@
          dxT      , & ! width of T-cell through the middle (m)
          dyT          ! height of T-cell through the middle (m)
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out):: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out)::     &
          divT     , & ! divergence at T point
          tensionT     ! tension at T point
 
@@ -2456,7 +2454,7 @@
          indxUi   , & ! compressed index in i-direction
          indxUj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uvelE    , & ! x-component of velocity (m/s) at the E point
          vvelE    , & ! y-component of velocity (m/s) at the N point
          uvelN    , & ! x-component of velocity (m/s) at the E point
@@ -2474,7 +2472,7 @@
          epm      , & ! E-cell mask
          npm          ! N-cell mask
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out):: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out)::    &
          divergU  , & ! divergence at U point
          tensionU , & ! tension at U point
          shearU   , & ! shear at U point
@@ -2639,7 +2637,7 @@
       use ice_domain, only: maskhalo_dyn, halo_dynbundle
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bound
 
-      type (ice_halo), intent(in) :: &
+      type (ice_halo), intent(in) ::         &
          halo_info  , &  ! standard unmasked halo
          halo_info_mask  ! masked halo
 
@@ -2653,7 +2651,7 @@
 
       ! local variables
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block,2,max_blocks) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block,2,max_blocks) ::              &
          fldbundle       ! work array for boundary updates
 
       character(len=*), parameter :: subname = '(dyn_haloUpdate2)'
@@ -2912,7 +2910,7 @@
       use ice_domain, only: nblocks
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bundbound
 
-      real (kind=dbl_kind), dimension (:,:,:), intent(in) :: &
+      real (kind=dbl_kind), dimension (:,:,:), intent(in) ::    &
          fld1    , & ! fields to stack
          fld2        !
 
@@ -2945,7 +2943,7 @@
       use ice_domain, only: nblocks
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bundbound
 
-      real (kind=dbl_kind), dimension (:,:,:), intent(in) :: &
+      real (kind=dbl_kind), dimension (:,:,:), intent(in) ::    &
          fld1    , & ! fields to stack
          fld2    , & !
          fld3        !
@@ -2980,7 +2978,7 @@
       use ice_domain, only: nblocks
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bundbound
 
-      real (kind=dbl_kind), dimension (:,:,:), intent(in) :: &
+      real (kind=dbl_kind), dimension (:,:,:), intent(in) ::    &
          fld1    , & ! fields to stack
          fld2    , & !
          fld3    , & !
@@ -3017,7 +3015,7 @@
       use ice_domain, only: nblocks
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bundbound
 
-      real (kind=dbl_kind), dimension (:,:,:), intent(in) :: &
+      real (kind=dbl_kind), dimension (:,:,:), intent(in) ::    &
          fld1    , & ! fields to stack
          fld2    , & !
          fld3    , & !
