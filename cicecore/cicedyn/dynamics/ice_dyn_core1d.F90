@@ -68,8 +68,8 @@ module ice_dyn_core1d
   contains
 
   ! arguments ------------------------------------------------------------------
-  subroutine stress_1d (ee, ne, se, lb, ub, aList,                              &
-                        uvel, vvel, dxT, dyT, skipme, strength,          &
+  subroutine stress_1d (ee, ne, se, nSeg, segLo, segHi,                         &
+                        uvel, vvel, dxT, dyT, strength,                  &
                         DminTarea, hte, htn, htem1, htnm1,               &
                         stressp_1,  stressp_2,  stressp_3,  stressp_4,   &
                         stressm_1,  stressm_2,  stressm_3,  stressm_4,   &
@@ -85,15 +85,14 @@ module ice_dyn_core1d
     !
     implicit none
     ! arguments ------------------------------------------------------------------
-    integer (kind=int_kind), intent(in)                           :: lb,ub
-    ! Slots to visit, aList(lb:ub).  With evp1d_reorder off this is the
-    ! identity over every ocean cell; with it on, only the cells carrying
-    ! ice, so the subcycles stop streaming the ice-free ocean.  The skip
-    ! tests stay either way -- aList is the union of iceTmask and iceUmask,
-    ! and a cell can be in it without being active this subcycle.
-    integer (kind=int_kind), intent(in) :: aList(:)
+    integer (kind=int_kind), intent(in)                           :: nSeg
+    ! Runs of consecutive slots to visit: segLo(n)..segHi(n), n = 1..nSeg.
+    ! Every slot inside a run is active, so there is no skip test here -- the
+    ! run list is rebuilt each step from the mask.  Slots are numbered with i
+    ! innermost, so a run is a span of adjacent cells in one row and the inner
+    ! loop is contiguous.
+    integer (kind=int_kind), dimension(:), intent(in), contiguous :: segLo, segHi
     integer (kind=int_kind), dimension(:), intent(in), contiguous :: ee,ne,se
-    logical (kind=log_kind), dimension(:), intent(in), contiguous :: skipme
     real    (kind=dbl_kind), dimension(:), intent(in), contiguous ::             &
       strength , & ! ice strength (N/m)
       uvel     , & ! x-component of velocity (m/s)
@@ -115,7 +114,7 @@ module ice_dyn_core1d
       str1,str2,str3,str4,str5,str6,str7,str8
 
     ! local variables
-    integer (kind=int_kind) :: is, n
+    integer (kind=int_kind) :: is, n, iseg
 
     real    (kind=dbl_kind) ::                          &
       divune, divunw, divuse, divusw            ,       & ! divergence
@@ -148,7 +147,7 @@ module ice_dyn_core1d
 #ifdef _OPENMP_TARGET
     !$omp target teams distribute parallel do
 #else
-    !$omp parallel do schedule(static)                        &
+    !$omp parallel do schedule(static) collapse(1)            &
     !$omp default(none)                                        &
     !$omp private(is, n, divune, divunw, divuse, divusw         , &
     !$omp         tensionne, tensionnw, tensionse, tensionsw , &
@@ -173,19 +172,18 @@ module ice_dyn_core1d
     !$omp         tmp_strength, tmp_DminTarea                , &
     !$omp         tmp_dxhy, tmp_dyhx)                          &
     !$omp  shared(uvel,vvel,dxT,dyT,htn,hte,htnm1,htem1      , &
-    !$omp         DminTarea                                  , &
+    !$omp         DminTarea, segLo, segHi, nSeg              , &
     !$omp         str1,str2,str3,str4,str5,str6,str7,str8    , &
     !$omp         stressp_1,stressp_2,stressp_3,stressp_4    , &
     !$omp         stressm_1,stressm_2,stressm_3,stressm_4    , &
     !$omp         stress12_1,stress12_2,stress12_3,stress12_4, &
     !$omp         arlx1i, denom1, e_factor                   , &
     !$omp         epp2i, capping,                              &
-    !$omp         skipme,strength,ee,se,ne,lb,ub,aList,revp)
+    !$omp         strength,ee,se,ne,revp)
 #endif
 
-    do n = lb, ub
-      is = aList(n)
-      if (skipme(is)) cycle
+    do iseg = 1, nSeg
+    do is = segLo(iseg), segHi(iseg)
       ! divergence  =  e_11 + e_22
       tmp_uvel_cc   = uvel(is)
       tmp_vvel_cc   = vvel(is)
@@ -373,7 +371,8 @@ module ice_dyn_core1d
       ! southwest (i+1,j+1)
       str8(is) =  strp_tmp - strm_tmp + str12sn &
                  -tmp_dyhx*(csigpsw + csigmsw) + tmp_dxhy*csig12sw
-    enddo
+    enddo                     ! is
+    enddo                     ! iseg
 #ifdef _OPENMP_TARGET
     !$omp end target teams distribute parallel do
 #else
@@ -481,7 +480,7 @@ module ice_dyn_core1d
   ! Calculation of the surface stresses
   ! Integration of the momentum equation to find velocity (u,v)
   ! author: Elizabeth C. Hunke, LANL
-  subroutine stepu_1d (lb       , ub, aList       , &
+  subroutine stepu_1d (nSeg     , segLo, segHi   , &
                        Cw       , aiX      , &
                        uocn     , vocn     , &
                        waterx   , watery   , &
@@ -495,7 +494,7 @@ module ice_dyn_core1d
                        str5     , str6     , &
                        str7     , str8     , &
                        nw       , sw       , &
-                       sse      , skipme   , &
+                       sse      , &
                        Tbu, Cb, rhow, rheofactU)
 
     use ice_kinds_mod
@@ -503,15 +502,11 @@ module ice_dyn_core1d
     implicit none
 
     ! arguments ------------------------------------------------------------------
-    integer(kind=int_kind), intent(in)                           :: lb,ub
-    ! Slots to visit, aList(lb:ub).  With evp1d_reorder off this is the
-    ! identity over every ocean cell; with it on, only the cells carrying
-    ! ice, so the subcycles stop streaming the ice-free ocean.  The skip
-    ! tests stay either way -- aList is the union of iceTmask and iceUmask,
-    ! and a cell can be in it without being active this subcycle.
-    integer(kind=int_kind), intent(in) :: aList(:)
+    integer(kind=int_kind), intent(in)                           :: nSeg
+    ! Runs of consecutive slots to visit: segLo(n)..segHi(n), n = 1..nSeg.
+    ! Every slot inside a run is active, so there is no skip test here.
+    integer(kind=int_kind), dimension(:), intent(in), contiguous :: segLo, segHi
     integer(kind=int_kind), intent(in), dimension(:), contiguous :: nw,sw,sse
-    logical(kind=log_kind), intent(in), dimension(:), contiguous :: skipme
     real   (kind=dbl_kind), intent(in), dimension(:), contiguous ::              &
        Tbu,      & ! coefficient for basal stress (N/m^2)
        uvel_init,& ! x-component of velocity (m/s), beginning of timestep
@@ -538,7 +533,7 @@ module ice_dyn_core1d
     real (kind=dbl_kind), intent(in)  :: rhow
 
     ! local variables
-    integer (kind=int_kind) :: is, n
+    integer (kind=int_kind) :: is, n, iseg
 
     real (kind=dbl_kind) ::&
        uold, vold        , & ! old-time uvel, vvel
@@ -565,14 +560,13 @@ module ice_dyn_core1d
     !$omp         vrel, uold, vold, taux, tauy, cca, ccb, ab2,                 &
     !$omp         cc1, cc2,strintx, strinty)                                   &
     !$omp shared(uvel,vvel,str1,str2,str3,str4,str5,str6,str7,str8,            &
-    !$omp        Cb,nw,sw,sse,skipme,Tbu,uvel_init,vvel_init,                  &
+    !$omp        Cb,nw,sw,sse,Tbu,uvel_init,vvel_init,                         &
     !$omp        aiX,waterx,watery,forcex,forcey,Umassdti,uocn,vocn,fm,uarear, &
     !$omp        rheofactU,                                                    &
-    !$omp           Cw,lb,ub,aList,brlx, revp, rhow)
+    !$omp           Cw,nSeg,segLo,segHi,brlx, revp, rhow)
 #endif
-    do n = lb, ub
-      is = aList(n)
-      if (skipme(is)) cycle
+    do iseg = 1, nSeg
+    do is = segLo(iseg), segHi(iseg)
 
       uold = uvel(is)
       vold = vvel(is)
@@ -616,7 +610,8 @@ module ice_dyn_core1d
 
       ! calculate seabed stress component for outputs
       ! only needed on last iteration.
-    enddo
+    enddo                     ! is
+    enddo                     ! iseg
 
 #ifdef _OPENMP_TARGET
     !$omp end target teams distribute parallel do
@@ -627,8 +622,8 @@ module ice_dyn_core1d
 
   !=============================================================================
   ! calculates strintx and strinty if needed
-  subroutine calc_diag_1d (lb     , ub, aList     , &
-                           uarear , skipme , &
+  subroutine calc_diag_1d (nSeg   , segLo, segHi , &
+                           uarear , &
                            str1   , str2   , &
                            str3   , str4   , &
                            str5   , str6   , &
@@ -644,19 +639,15 @@ module ice_dyn_core1d
     real (kind=dbl_kind),dimension(:), intent(inout), contiguous ::  &
        strintx, strinty
 
-    integer(kind=int_kind), intent(in)                           :: lb,ub
-    ! Slots to visit, aList(lb:ub).  With evp1d_reorder off this is the
-    ! identity over every ocean cell; with it on, only the cells carrying
-    ! ice, so the subcycles stop streaming the ice-free ocean.  The skip
-    ! tests stay either way -- aList is the union of iceTmask and iceUmask,
-    ! and a cell can be in it without being active this subcycle.
-    integer(kind=int_kind), intent(in) :: aList(:)
+    integer(kind=int_kind), intent(in)                           :: nSeg
+    ! Runs of consecutive slots to visit: segLo(n)..segHi(n), n = 1..nSeg.
+    ! Every slot inside a run is active, so there is no skip test here.
+    integer(kind=int_kind), dimension(:), intent(in), contiguous :: segLo, segHi
     integer(kind=int_kind), intent(in), dimension(:), contiguous :: nw,sw,sse
-    logical(kind=log_kind), intent(in), dimension(:), contiguous :: skipme
     real   (kind=dbl_kind), intent(in), dimension(:), contiguous :: uarear, rheofactU
 
   ! local variables
-    integer (kind=int_kind) :: is, n
+    integer (kind=int_kind) :: is, n, iseg
     real (kind=dbl_kind) ::                 &
       tmp_str2_nw,tmp_str3_sse,tmp_str4_sw, &
       tmp_str6_sse,tmp_str7_nw,tmp_str8_sw
@@ -668,16 +659,15 @@ module ice_dyn_core1d
 #else
     !$omp parallel do schedule(static)                                   &
     !$omp default(none)                                                   &
-    !$omp private(is, n, tmp_str2_nw,tmp_str3_sse,tmp_str4_sw,               &
+    !$omp private(is, iseg, tmp_str2_nw,tmp_str3_sse,tmp_str4_sw,            &
     !$omp         tmp_str6_sse,tmp_str7_nw,tmp_str8_sw)                   &
     !$omp shared(strintx,strinty,str1,str2,str3,str4,str5,str6,str7,str8, &
     !$omp        rheofactU,                                               &
-    !$omp        nw,sw,sse,skipme, uarear, lb,ub,aList)
+    !$omp        nw,sw,sse, uarear, nSeg,segLo,segHi)
 #endif
 
-    do n = lb, ub
-      is = aList(n)
-      if (skipme(is)) cycle
+    do iseg = 1, nSeg
+    do is = segLo(iseg), segHi(iseg)
 
       tmp_str2_nw = str2(nw(is))
       tmp_str3_sse = str3(sse(is))
@@ -689,7 +679,8 @@ module ice_dyn_core1d
       ! divergence of the internal stress tensor
       strintx(is) = rheofactU(is)*uarear(is)*(str1(is)+tmp_str2_nw+tmp_str3_sse+tmp_str4_sw)
       strinty(is) = rheofactU(is)*uarear(is)*(str5(is)+tmp_str6_sse+tmp_str7_nw+tmp_str8_sw)
-    enddo
+    enddo                     ! is
+    enddo                     ! iseg
 
 #ifdef _OPENMP_TARGET
     !$omp end target teams distribute parallel do

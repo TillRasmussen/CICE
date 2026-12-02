@@ -16,7 +16,7 @@ module ice_dyn_evp1d
   use ice_domain_size, only: max_blocks, nx_global, ny_global
   use ice_fileunits, only: nu_diag
   use ice_exit, only: abort_ice
-  use ice_dyn_shared, only: rheo_area_min, free_drift_approx, evp1d_reorder
+  use ice_dyn_shared, only: rheo_area_min, free_drift_approx
 
   !- directives ----------------------------------------------------------------
   implicit none
@@ -32,18 +32,22 @@ module ice_dyn_evp1d
   ! nx_global+2*nghost, ny_global+2*nghost
   ! nactive are number of active points (both t and u). nStored_TU_glob is number of active
   integer(kind=int_kind), save :: nx, ny, nActive_TU_glob, nStored_TU_glob
-  ! Visit list for the kernels.  With evp1d_reorder off it is the identity
-  ! over nActive_TU_glob; with it on, only the slots carrying ice, and nIce is how
-  ! many.  A visit list, NOT a compacted layout: the twelve stresses are
+  ! Visit lists for the kernels, as runs of consecutive slots rather than a
+  ! list of cells.  Slots are numbered with i innermost over ocean cells, so a
+  ! run is a span of adjacent cells in one row: measured on tx1, 98% of the
+  ! west neighbours inside a run are exactly is-1, and the mean run is 50
+  ! cells long.  A run carries no per-cell indirection and no skip test, so
+  ! the inner loop is dense and branch free.
+  ! Still a visit list, NOT a compacted layout: the twelve stresses are
   ! persistent subcycle state and the static metrics cannot be permuted at
   ! all, so nothing moves -- only the traversal changes.
-  integer(kind=int_kind), save :: nIce = 0
-  logical(kind=log_kind), save :: first_reorder = .true.
-  integer(kind=int_kind), allocatable, dimension(:) :: aList
+  integer(kind=int_kind), save :: nSegT = 0, nSegU = 0
+  logical(kind=log_kind), save :: first_segment = .true.
+  integer(kind=int_kind), allocatable, dimension(:) :: segTlo, segThi, &
+                                                       segUlo, segUhi
 
   ! indexes
   integer(kind=int_kind), allocatable, dimension(:,:) :: iwidx
-  logical(kind=log_kind), allocatable, dimension(:)   :: skipTcell,skipUcell
   integer(kind=int_kind), allocatable, dimension(:)   :: ee,ne,se,nw,sw,sse ! arrays for neighbour points
   integer(kind=int_kind), allocatable, dimension(:)   :: indxti, indxtj, indxTij
   ! Scratch map over the gathered grid, linear index i+(j-1)*nx -> slot.
@@ -229,7 +233,7 @@ module ice_dyn_evp1d
                     G_iceTmask,  G_iceUmask)
 
     if (my_task == master_task) then
-       call set_skipMe(G_iceTmask, G_iceUmask)
+       call set_segments(G_iceTmask, G_iceUmask)
        ! Map from 2d to 1d
        call convert_2d_1d_dyn(                                                                   &
                               G_stressp_1 , G_stressp_2 , G_stressp_3 ,  G_stressp_4,     &
@@ -253,7 +257,8 @@ module ice_dyn_evp1d
 
        call ice_timer_start(timer_evp1dcore)
 #ifdef _OPENMP_TARGET
-       !$omp target data map(to: ee, ne, se, nw, sw, sse, skipUcell, skipTcell,&
+       !$omp target data map(to: ee, ne, se, nw, sw, sse,                      &
+       !$omp                 segTlo, segThi, segUlo, segUhi,                   &
        !$omp                 strength, dxT_1d, dyT_1d, DminTarea_1d,           &
        !$omp                 HTE_1d,HTN_1d,HTEm1_1d,                           &
        !$omp                 HTNm1_1d,forcexU, forceyU, umassdti, fmU,         &
@@ -279,27 +284,27 @@ module ice_dyn_evp1d
 
     ltripole = (trim(ns_boundary_type) == 'tripole')
        do ksub = 1,ndte        ! subcycling
-          call stress_1d (ee, ne, se, 1, nIce, aList,                                    &
-                          uvel, vvel, dxT_1d, dyT_1d, skipTcell, strength,           &
+          call stress_1d (ee, ne, se, nSegT, segTlo, segThi,                           &
+                          uvel, vvel, dxT_1d, dyT_1d, strength,                      &
                           DminTarea_1d, HTE_1d, HTN_1d, HTEm1_1d, HTNm1_1d,          &
                           stressp_1,  stressp_2,  stressp_3,  stressp_4,             &
                           stressm_1,  stressm_2,  stressm_3,  stressm_4,             &
                           stress12_1, stress12_2, stress12_3, stress12_4,            &
                           str1, str2, str3, str4, str5, str6, str7, str8)
 
-          call stepu_1d  (1, nIce, aList, cdn_ocn, aiu, uocn, vocn,                         &
+          call stepu_1d  (nSegU, segUlo, segUhi, cdn_ocn, aiu, uocn, vocn,                  &
                           waterxU, wateryU, forcexU, forceyU, umassdti, fmU, uarear_1d, &
                           uvel_init, vvel_init, uvel, vvel,                             &
                           str1, str2, str3, str4, str5, str6, str7, str8,               &
-                          nw, sw, sse, skipUcell, Tbu, Cb, rhow, rheofactU)
+                          nw, sw, sse, Tbu, Cb, rhow, rheofactU)
           if (ltripole) call evp1d_tripole_seam()
           call evp1d_halo_update()
        enddo
        if (ltripole) call evp1d_tripole_stress()
        ! This can be skipped if diagnostics of strintx and strinty is not needed
        ! They will either both be calculated or not.
-       call calc_diag_1d(1   , nIce  , aList, &
-                         uarear_1d, skipUcell, &
+       call calc_diag_1d(nSegU, segUlo, segUhi, &
+                         uarear_1d, &
                          str1     , str2     , &
                          str3     , str4     , &
                          str5     , str6     , &
@@ -377,8 +382,9 @@ module ice_dyn_evp1d
     integer(kind=int_kind) :: ierr
     character(len=*), parameter :: subname = '(evp1d_alloc_static_nActive)'
 
-    allocate(skipTcell(1:nActive_TU_glob),  &
-             skipUcell(1:nActive_TU_glob),  &
+    ! One run per cell is the worst case -- alternating ice and open water.
+    allocate(segTlo(1:nActive_TU_glob), segThi(1:nActive_TU_glob),  &
+             segUlo(1:nActive_TU_glob), segUhi(1:nActive_TU_glob),  &
              iwidx(1:nx,1:ny),  &
              stat=ierr)
 
@@ -441,20 +447,11 @@ module ice_dyn_evp1d
              strintxU (1:nActive_TU_glob), strintyU (1:nActive_TU_glob), &
              Tbu      (1:nActive_TU_glob), Cb       (1:nActive_TU_glob), &
              uvel_init(1:nActive_TU_glob), vvel_init(1:nActive_TU_glob), &
-             aList    (1:nActive_TU_glob),                   &
              stat=ierr)
 
     if (ierr/=0) then
        call abort_ice(subname//' ERROR: allocating', file=__FILE__, line=__LINE__)
     endif
-
-    ! The identity, which is what the kernels walk when evp1d_reorder is off.
-    ! Written once here rather than rebuilt every timestep: with the flag off
-    ! the list never changes.
-    do ierr = 1, nActive_TU_glob
-       aList(ierr) = ierr
-    enddo
-    nIce = nActive_TU_glob
 
   end subroutine evp1d_alloc_static_nActive
 
@@ -541,55 +538,68 @@ module ice_dyn_evp1d
 
 !=============================================================================
 
-  subroutine set_skipMe(iceTmask, iceUmask)
+  subroutine set_segments(iceTmask, iceUmask)
+    ! Build the T and U visit lists as runs of consecutive slots.  A run is
+    ! closed as soon as a slot fails the mask, so every slot inside a run is
+    ! active and the kernels need no skip test at all.
 
     implicit none
 
     logical(kind=log_kind), intent(in) :: iceTmask(:,:), iceUmask(:,:)
-    integer(kind=int_kind)              :: is, i, j, niw
-    character(len=*), parameter :: subname = '(set_skipMe)'
+    integer(kind=int_kind)             :: is, i, j, nT, nU
+    logical(kind=log_kind)             :: inT, inU, wantT, wantU
+    character(len=*), parameter :: subname = '(set_segments)'
 
-    skipUcell=.false.
-    skipTcell=.false.
-    niw=0
-    ! first count
-    do is=1, nActive_TU_glob
+    nSegT = 0
+    nSegU = 0
+    inT   = .false.
+    inU   = .false.
+    nT    = 0
+    nU    = 0
+
+    do is = 1, nActive_TU_glob
       i = indxti(is)
       j = indxtj(is)
-      if ( iceTmask(i,j) .or. iceUmask(i,j)) then
-         niw=niw+1
-         ! ⚠ The UNION, not iceTmask alone.  iceTmask comes from aice and
-         ! iceUmask from aice_init -- two different snapshots -- so iceUmask
-         ! is true at a few cells where iceTmask is false.  Dropping those
-         ! would leave stepu never updating their velocity, silently.
-         if (evp1d_reorder) aList(niw) = is
-      endif
-      if (.not. (iceTmask(i,j))) skipTcell(is)=.true.
-      if (.not. (iceUmask(i,j))) skipUcell(is)=.true.
+      wantT = iceTmask(i,j)
       ! No U point outside ilo..ihi, jlo..jhi, which is where the 2-D solver
-      ! steps U.  ihi is nx-nghost, so every ghost column past it is skipped,
+      ! steps U.  ihi is nx-nghost, so every ghost column past it is excluded,
       ! not just the outermost one -- the same one-ghost assumption as above.
-      if (i > nx - nghost) skipUcell(is)=.true.
-      if (j > ny - nghost) skipUcell(is)=.true.
+      wantU = iceUmask(i,j) .and. i <= nx - nghost .and. j <= ny - nghost
+
+      if (wantT) then
+         nT = nT + 1
+         if (.not. inT) then
+            nSegT = nSegT + 1
+            segTlo(nSegT) = is
+            inT = .true.
+         endif
+         segThi(nSegT) = is
+      else
+         inT = .false.
+      endif
+
+      if (wantU) then
+         nU = nU + 1
+         if (.not. inU) then
+            nSegU = nSegU + 1
+            segUlo(nSegU) = is
+            inU = .true.
+         endif
+         segUhi(nSegU) = is
+      else
+         inU = .false.
+      endif
     enddo
 
-    if (evp1d_reorder) then
-       nIce = niw
-       ! Once, on the first step: the compaction ratio is the whole point of
-       ! the flag and it is entirely domain-dependent.  A basin that is mostly
-       ! ice gains nothing and pays one extra integer stream; a global domain,
-       ! where the ice-free tropics are most of the ocean, is where it pays.
-       if (first_reorder) then
-          first_reorder = .false.
-          write(nu_diag,*) subname//' evp1d_reorder: ', niw, ' of ', nActive_TU_glob, &
-                           ' slots carry ice'
-       endif
-    else
-       nIce = nActive_TU_glob
+    ! Once, on the first step: how well the runs compress is entirely
+    ! domain-dependent, and it is the whole point of the representation.
+    if (first_segment) then
+       first_segment = .false.
+       write(nu_diag,*) subname//' T: ', nT, ' slots in ', nSegT, ' runs'
+       write(nu_diag,*) subname//' U: ', nU, ' slots in ', nSegU, ' runs'
     endif
-    !    write(nu_diag,*) 'number of points and Active points', nActive_TU_glob, niw
 
-  end subroutine set_skipMe
+  end subroutine set_segments
 
 !=============================================================================
 
@@ -868,7 +878,7 @@ module ice_dyn_evp1d
      ! Neighbour slots.  A direction that leaves the grid takes the dead slot
      ! at nStored_TU_glob, which holds zero and is never written.  That only happens
      ! for nw/sw/sse at i == nx or j == ny, where the cell has no U point to
-     ! step -- skipUcell is already .true. there, matching the 2-D solver,
+     ! step -- the U run list already excludes them, matching the 2-D solver,
      ! which computes stress over jlo..jhi+1 but steps U only over jlo..jhi.
      ! ee/ne/se step towards i-1 and j-1 and active T cells start at
      ! 1+nghost, so for nghost >= 1 they always land inside the grid.
@@ -1215,8 +1225,6 @@ module ice_dyn_evp1d
 
      !$omp parallel do schedule(runtime) private(is)
      do is = lo,up
-        skipTcell(is)=.false.
-        skipUcell(is)=.false.
         ee(is)=0
         ne(is)=0
         se(is)=0
