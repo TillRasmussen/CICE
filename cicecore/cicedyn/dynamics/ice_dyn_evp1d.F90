@@ -1471,10 +1471,14 @@ module ice_dyn_evp1d
         vvel(halo_bc_dst(is)) = halo_bc_sgn(is) *                           &
                                (vvel(halo_bc_s1(is)) + halo_bc_w(is) *      &
                                (vvel(halo_bc_s1(is)) - vvel(halo_bc_s2(is))))
-        ! the fold sign turns a zero into -0.0, which differs bit-wise
-        ! from what the 2-D halo stores for the same cell
-        if (uvel(halo_bc_dst(is)) == c0) uvel(halo_bc_dst(is)) = c0
-        if (vvel(halo_bc_dst(is)) == c0) vvel(halo_bc_dst(is)) = c0
+        ! Only where the entry flips the sign: that is what turns a zero
+        ! into -0.0.  A copy preserves whatever sign it was given, and so
+        ! does the 2-D halo, so normalising those would introduce the very
+        ! difference this removes.
+        if (halo_bc_sgn(is) < c0) then
+           if (uvel(halo_bc_dst(is)) == c0) uvel(halo_bc_dst(is)) = c0
+           if (vvel(halo_bc_dst(is)) == c0) vvel(halo_bc_dst(is)) = c0
+        endif
      end do
 
   end subroutine evp1d_halo_update
