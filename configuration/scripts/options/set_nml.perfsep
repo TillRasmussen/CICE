@@ -1,7 +1,0 @@
-year_init   = 2005
-month_init  = 9
-day_init    = 1
-sec_init    = 0
-ice_ic      = 'default'
-histfreq    = 'x','x','x','x','x'
-write_ic    = .false.
