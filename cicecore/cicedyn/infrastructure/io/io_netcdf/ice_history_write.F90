@@ -70,7 +70,7 @@
       use ice_blocks, only: nx_block, ny_block
       use ice_broadcast, only: broadcast_scalar
       use ice_calendar, only: msec, timesecs, idate, idate0, write_ic, &
-          histfreq, histfreq_n, days_per_year, use_leap_years, dayyr, &
+          histfreq_unit, histfreq_n, days_per_year, use_leap_years, dayyr, &
           hh_init, mm_init, ss_init
       use ice_communicate, only: my_task, master_task
       use ice_domain, only: distrb_info
@@ -248,7 +248,7 @@
 
          ! do not write time axis on grid output file
          timid = -99
-         if (histfreq(ns)/='g') then
+         if (histfreq_unit(ns)/='g') then
             status = nf90_def_dim(ncid,'time',NF90_UNLIMITED,timid)
             call ice_check_nc(status, subname// ' ERROR: defining dim time', &
                               file=__FILE__, line=__LINE__)
@@ -267,7 +267,7 @@
          !-----------------------------------------------------------------
 
          ! do not write time axis on grid output file
-         if (histfreq(ns)/='g') then
+         if (histfreq_unit(ns)/='g') then
 
             write(cdate,'(i8.8)') idate0
             write(cal_units,'(a,a4,a1,a2,a1,a2,a1,i2.2,a1,i2.2,a1,i2.2)') 'days since ', &
@@ -307,7 +307,7 @@
                call ice_check_nc(status,  subname//' ERROR: defining att calendar: '//cal_att,file=__FILE__,line=__LINE__)
             endif
 
-         endif  ! histfreq(ns)/='g'
+         endif  ! histfreq_unit(ns)/='g'
 
          !-----------------------------------------------------------------
          ! define information for required time-invariant variables
@@ -459,7 +459,7 @@
          dimid(3) = timid
 
          do i = 1, ncoord
-            if(icoord(i) .or. histfreq(ns)=='g') then
+            if(icoord(i) .or. histfreq_unit(ns)=='g') then
                call ice_hist_coord_def(ncid, var_coord(i), lprecision, dimid(1:2), varid)
                call ice_write_hist_fill(ncid,varid,var_coord(i)%short_name,history_precision)
                if (var_coord(i)%short_name == 'ULAT') then
@@ -468,7 +468,7 @@
                   call ice_check_nc(status, subname// ' ERROR: defining comment for '//var_coord(i)%short_name, &
                                     file=__FILE__, line=__LINE__)
                endif
-               if (f_bounds .or. histfreq(ns)=='g') then
+               if (f_bounds .or. histfreq_unit(ns)=='g') then
                   status = nf90_put_att(ncid, varid, 'bounds', coord_bounds(i))
                   call ice_check_nc(status, subname// ' ERROR: defining bounds for '//var_coord(i)%short_name, &
                                     file=__FILE__, line=__LINE__)
@@ -487,7 +487,7 @@
          dimidex(6)=fmtid
 
          do i = 1, nvar_grdz
-            if (igrdz(i) .or. histfreq(ns)=='g') then
+            if (igrdz(i) .or. histfreq_unit(ns)=='g') then
                call ice_hist_coord_def(ncid, var_grdz(i), lprecision, dimidex(i:i), varid)
             else
                extvars = trim(extvars)//' '//trim(var_grdz(i)%short_name)
@@ -495,7 +495,7 @@
          enddo
 
          do i = 1, nvar_grd
-            if (igrd(i) .or. histfreq(ns)=='g') then
+            if (igrd(i) .or. histfreq_unit(ns)=='g') then
                call ice_hist_coord_def(ncid, var_grd(i)%req, lprecision, dimid(1:2), varid)
                status = nf90_put_att(ncid, varid, 'coordinates', var_grd(i)%coordinates)
                call ice_check_nc(status, subname// ' ERROR: defining coordinates for '//var_grd(i)%req%short_name, &
@@ -511,7 +511,7 @@
          dimid_nverts(2) = imtid
          dimid_nverts(3) = jmtid
          do i = 1, nvar_verts
-            if (f_bounds .or. histfreq(ns)=='g') then
+            if (f_bounds .or. histfreq_unit(ns)=='g') then
                call ice_hist_coord_def(ncid, var_nverts(i), lprecision, dimid_nverts, varid)
             endif
          enddo
@@ -528,7 +528,7 @@
          endif
 
          do n=1,num_avail_hist_fields_2D
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimid,ns)
             endif
          enddo  ! num_avail_hist_fields_2D
@@ -539,7 +539,7 @@
          dimidz(4) = timid
 
          do n = n2D + 1, n3Dccum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimidz,ns)
             endif
          enddo  ! num_avail_hist_fields_3Dc
@@ -550,7 +550,7 @@
          dimidz(4) = timid
 
          do n = n3Dccum + 1, n3Dzcum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimidz,ns)
             endif
          enddo  ! num_avail_hist_fields_3Dz
@@ -561,7 +561,7 @@
          dimidz(4) = timid
 
          do n = n3Dzcum + 1, n3Dbcum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimidz,ns)
             endif
          enddo  ! num_avail_hist_fields_3Db
@@ -572,7 +572,7 @@
          dimidz(4) = timid
 
          do n = n3Dbcum + 1, n3Dacum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimidz,ns)
             endif
          enddo  ! num_avail_hist_fields_3Da
@@ -583,7 +583,7 @@
          dimidz(4) = timid
 
          do n = n3Dacum + 1, n3Dfcum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimidz,ns)
             endif
          enddo  ! num_avail_hist_fields_3Df
@@ -595,7 +595,7 @@
          dimidcz(5) = timid
 
          do n = n3Dfcum + 1, n4Dicum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimidcz,ns)
             endif
          enddo  ! num_avail_hist_fields_4Di
@@ -607,7 +607,7 @@
          dimidcz(5) = timid
 
          do n = n4Dicum + 1, n4Dscum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, dimidcz,ns)
             endif
          enddo  ! num_avail_hist_fields_4Ds
@@ -619,7 +619,7 @@
          dimidcz(5) = timid
 
          do n = n4Dscum + 1, n4Dfcum
-            if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+            if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
                call ice_hist_field_def(ncid, avail_hist_fields(n),lprecision, &
                   ! dimidcz, ns)
                   dimidcz(1:4),ns) ! ferret
@@ -671,15 +671,17 @@
          call ice_check_nc(status, subname// ' ERROR: global attribute date2', &
                            file=__FILE__, line=__LINE__)
 
-         select case (histfreq(ns))
-            case ("y", "Y")
+         select case (histfreq_unit(ns))
+            case ("y")
                write(time_period_freq,'(a,i0)') 'year_',histfreq_n(ns)
-            case ("m", "M")
+            case ("m")
                write(time_period_freq,'(a,i0)') 'month_',histfreq_n(ns)
-            case ("d", "D")
+            case ("d")
                write(time_period_freq,'(a,i0)') 'day_',histfreq_n(ns)
-            case ("h", "H")
+            case ("h")
                write(time_period_freq,'(a,i0)') 'hour_',histfreq_n(ns)
+            case ("s")
+               write(time_period_freq,'(a,i0)') 'second_',histfreq_n(ns)
             case ("1")
                write(time_period_freq,'(a,i0)') 'step_',histfreq_n(ns)
          end select
@@ -742,7 +744,7 @@
          !-----------------------------------------------------------------
 
          ! do not write time axis on grid output file
-         if (histfreq(ns)/='g') then
+         if (histfreq_unit(ns)/='g') then
 
             ltime2 = timesecs/secday ! hist_time_axis = 'end' (default)
 
@@ -774,7 +776,7 @@
                                  file=__FILE__, line=__LINE__)
             endif
 
-         endif  ! histfreq(ns)/='g'
+         endif  ! histfreq_unit(ns)/='g'
 
       endif                     ! master_task
 
@@ -791,7 +793,7 @@
       !-----------------------------------------------------------------
 
       do i = 1,ncoord
-         if(icoord(i) .or. histfreq(ns)=='g') then
+         if(icoord(i) .or. histfreq_unit(ns)=='g') then
             call broadcast_scalar(var_coord(i)%short_name,master_task)
             SELECT CASE (var_coord(i)%short_name)
                CASE ('TLON')
@@ -837,7 +839,7 @@
       ! Extra dimensions (NCAT, NFSD, VGRD*)
 
       do i = 1, nvar_grdz
-         if (igrdz(i) .or. histfreq(ns)=='g') then
+         if (igrdz(i) .or. histfreq_unit(ns)=='g') then
             call broadcast_scalar(var_grdz(i)%short_name,master_task)
             if (my_task == master_task) then
                status = nf90_inq_varid(ncid, var_grdz(i)%short_name, varid)
@@ -868,7 +870,7 @@
       !-----------------------------------------------------------------
 
       do i = 1, nvar_grd
-         if (igrd(i) .or. histfreq(ns)=='g') then
+         if (igrd(i) .or. histfreq_unit(ns)=='g') then
             call broadcast_scalar(var_grd(i)%req%short_name,master_task)
             SELECT CASE (var_grd(i)%req%short_name)
                CASE ('tmask')
@@ -930,7 +932,7 @@
       ! Write coordinates of grid box vertices
       !----------------------------------------------------------------
 
-      if (f_bounds .or. histfreq(ns)=='g') then
+      if (f_bounds .or. histfreq_unit(ns)=='g') then
          if (my_task==master_task) then
             allocate(work1_3(nverts,nx_global,ny_global))
          else
@@ -1050,7 +1052,7 @@
 
       allocate(worka2D(nx_block*ny_block,max_blocks))
       do n=1,num_avail_hist_fields_2D
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             call expand_a2D(n, worka2D)
             call gather_global(work_g1, worka2D, master_task, distrb_info)
             if (my_task == master_task) then
@@ -1070,7 +1072,7 @@
 
       do n = n2D + 1, n3Dccum
          nn = n - n2D
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1099,7 +1101,7 @@
 
       do n = n3Dccum+1, n3Dzcum
          nn = n - n3Dccum
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1122,7 +1124,7 @@
 
       do n = n3Dzcum+1, n3Dbcum
          nn = n - n3Dzcum
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1145,7 +1147,7 @@
 
       do n = n3Dbcum+1, n3Dacum
          nn = n - n3Dbcum
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1168,7 +1170,7 @@
 
       do n = n3Dacum+1, n3Dfcum
          nn = n - n3Dacum
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1192,7 +1194,7 @@
 
       do n = n3Dfcum+1, n4Dicum
          nn = n - n3Dfcum
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1218,7 +1220,7 @@
 
       do n = n4Dicum+1, n4Dscum
          nn = n - n4Dicum
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1242,7 +1244,7 @@
 
       do n = n4Dscum+1, n4Dfcum
          nn = n - n4Dscum
-         if (avail_hist_fields(n)%vhistfreq == histfreq(ns) .or. write_ic) then
+         if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns) .or. write_ic) then
             if (my_task == master_task) then
                status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
                call ice_check_nc(status, subname// ' ERROR: getting varid for '//avail_hist_fields(n)%vname, &
@@ -1300,7 +1302,7 @@
       use ice_kinds_mod
       use ice_blocks, only: nx_block, ny_block
       use ice_broadcast, only: broadcast_scalar
-      use ice_calendar, only: nstreams, histfreq
+      use ice_calendar, only: nstreams, histfreq_unit
       use ice_communicate, only: my_task, master_task
       use ice_constants, only: field_loc_noupdate, field_type_noupdate
       use ice_domain, only: distrb_info
@@ -1417,7 +1419,7 @@
 
             allocate(worka2D(nx_block*ny_block,max_blocks))
             do n=1,num_avail_hist_fields_2D
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1439,7 +1441,7 @@
 
             do n = n2D + 1, n3Dccum
                nn = n - n2D
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1466,14 +1468,14 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_3Dc
 
             work_g1(:,:) = c0
 
             do n = n3Dccum+1, n3Dzcum
                nn = n - n3Dccum
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1497,14 +1499,14 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_3Dz
 
             work_g1(:,:) = c0
 
             do n = n3Dzcum+1, n3Dbcum
                nn = n - n3Dzcum
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1528,14 +1530,14 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_3Db
 
             work_g1(:,:) = c0
 
             do n = n3Dbcum+1, n3Dacum
                nn = n - n3Dbcum
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1558,14 +1560,14 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_3Da
 
             work_g1(:,:) = c0
 
             do n = n3Dacum+1, n3Dfcum
                nn = n - n3Dacum
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1590,14 +1592,14 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_3Df
 
             work_g1(:,:) = c0
 
             do n = n3Dfcum+1, n4Dicum
                nn = n - n3Dfcum
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1624,14 +1626,14 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_4Di
 
             work_g1(:,:) = c0
 
             do n = n4Dicum+1, n4Dscum
                nn = n - n4Dicum
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1658,12 +1660,12 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_4Ds
 
             do n = n4Dscum+1, n4Dfcum
                nn = n - n4Dscum
-               if (avail_hist_fields(n)%vhistfreq == histfreq(ns)) then
+               if (avail_hist_fields(n)%vhistfreq == histfreq_unit(ns)) then
                   readstr = readstrF
                   if (my_task == master_task) then
                      status  = nf90_inq_varid(ncid,avail_hist_fields(n)%vname,varid)
@@ -1690,7 +1692,7 @@
                   if (my_task == master_task) then
                      write(nu_diag,*) subname,trim(readstr),trim(avail_hist_fields(n)%vname)
                   endif
-               endif ! histfreq
+               endif ! histfreq_unit
             enddo ! num_avail_hist_fields_4Df
             deallocate(worka2D)
 
@@ -1727,7 +1729,7 @@
 
       use ice_history_shared, only: history_deflate, history_chunksize, history_format, ice_hist_field, &
          history_precision, hist_avg
-      use ice_calendar, only: histfreq, histfreq_n, write_ic
+      use ice_calendar, only: histfreq_unit, histfreq_n, write_ic
 
       integer(kind=int_kind), intent(in) :: ncid, dimids(:), lprecision, ns
       type(ice_hist_field), intent(in) :: hfield
@@ -1819,7 +1821,7 @@
          endif
       endif
 
-      if ((histfreq(ns) == '1' .and. histfreq_n(ns) == 1) &
+      if ((histfreq_unit(ns) == '1' .and. histfreq_n(ns) == 1) &
           .or..not. hist_avg(ns)                          &
           .or. write_ic                                   &
           .or.TRIM(hfield%vname(1:4))=='divu' &
