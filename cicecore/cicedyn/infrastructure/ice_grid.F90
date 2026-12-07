@@ -2126,6 +2126,16 @@
          ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
          call gather_global(G_HTN, HTN, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
+         ! The gather writes its fill value wherever a block is owned by no task,
+         ! which land elimination makes common.  evp1d reads G_HTE(i-1,j) and
+         ! G_HTN(i,j-1) at cells beside such a block, so it saw c0 where a real
+         ! cell-edge distance belongs and its answer depended on the decomposition.
+         ! The interior comes from the global array instead, which no distribution
+         ! can touch.  The rim stays as the gather left it: the halo machinery
+         ! already handles cyclic, the tripole fold and the extrapolation.
+         if (my_task == master_task) then
+            G_HTN(1+nghost:nx_global+nghost,1+nghost:ny_global+nghost) = G_dxN(:,:)
+         endif
       endif
       dxN(:,:,:) = HTN(:,:,:)
       call scatter_global(dxE, G_dxE, master_task, distrb_info, &
@@ -2232,6 +2242,16 @@
       if (save_ghte_ghtn) then
          call gather_global(G_HTE, HTE, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
+         ! The gather writes its fill value wherever a block is owned by no task,
+         ! which land elimination makes common.  evp1d reads G_HTE(i-1,j) and
+         ! G_HTN(i,j-1) at cells beside such a block, so it saw c0 where a real
+         ! cell-edge distance belongs and its answer depended on the decomposition.
+         ! The interior comes from the global array instead, which no distribution
+         ! can touch.  The rim stays as the gather left it: the halo machinery
+         ! already handles cyclic, the tripole fold and the extrapolation.
+         if (my_task == master_task) then
+            G_HTE(1+nghost:nx_global+nghost,1+nghost:ny_global+nghost) = G_dyE(:,:)
+         endif
       endif
       dyE(:,:,:) = HTE(:,:,:)
       call scatter_global(dyU, G_dyU, master_task, distrb_info, &
@@ -3138,6 +3158,16 @@
          ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
          call gather_global(G_HTN, HTN, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
+         ! The gather writes its fill value wherever a block is owned by no task,
+         ! which land elimination makes common.  evp1d reads G_HTE(i-1,j) and
+         ! G_HTN(i,j-1) at cells beside such a block, so it saw c0 where a real
+         ! cell-edge distance belongs and its answer depended on the decomposition.
+         ! The interior comes from the global array instead, which no distribution
+         ! can touch.  The rim stays as the gather left it: the halo machinery
+         ! already handles cyclic, the tripole fold and the extrapolation.
+         if (my_task == master_task) then
+            G_HTN(1+nghost:nx_global+nghost,1+nghost:ny_global+nghost) = work_g(:,:)
+         endif
       endif
       call scatter_global(dxU, work_g2, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
@@ -3258,6 +3288,16 @@
          ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
          call gather_global(G_HTE, HTE, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
+         ! The gather writes its fill value wherever a block is owned by no task,
+         ! which land elimination makes common.  evp1d reads G_HTE(i-1,j) and
+         ! G_HTN(i,j-1) at cells beside such a block, so it saw c0 where a real
+         ! cell-edge distance belongs and its answer depended on the decomposition.
+         ! The interior comes from the global array instead, which no distribution
+         ! can touch.  The rim stays as the gather left it: the halo machinery
+         ! already handles cyclic, the tripole fold and the extrapolation.
+         if (my_task == master_task) then
+            G_HTE(1+nghost:nx_global+nghost,1+nghost:ny_global+nghost) = work_g(:,:)
+         endif
       endif
       call scatter_global(dyU, work_g2, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
