@@ -2236,7 +2236,7 @@
       call ice_HaloExtrapolate(dyN, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       call scatter_global(HTE, G_dyE, master_task, distrb_info, &
-            field_loc_center, field_type_scalar)
+            field_loc_Eface, field_type_scalar)
       call ice_HaloExtrapolate(HTE, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
