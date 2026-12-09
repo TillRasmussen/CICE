@@ -225,7 +225,10 @@
       cym = c0
       cxm = c0
 
-      if (grid_ice == 'B' .and. evp_algorithm == "standard_2d") then
+      ! dxhy/dyhx are halo-updated, so their rim is the folded partner's value.
+      ! evp1d gathers them rather than recomputing p5*(HTE-HTEm1) in place,
+      ! which at a tripole seam agrees only to a rounding.
+      if (grid_ice == 'B') then
          allocate( &
             dxhy(nx_block,ny_block,max_blocks), & ! 0.5*(HTE - HTW)
             dyhx(nx_block,ny_block,max_blocks), & ! 0.5*(HTN - HTS)
@@ -389,7 +392,10 @@
       enddo                     ! iblk
       !$OMP END PARALLEL DO
 
-      if (grid_ice == 'B' .and. evp_algorithm == "standard_2d") then
+      ! dxhy/dyhx are halo-updated, so their rim is the folded partner's value.
+      ! evp1d gathers them rather than recomputing p5*(HTE-HTEm1) in place,
+      ! which at a tripole seam agrees only to a rounding.
+      if (grid_ice == 'B') then
          do iblk = 1, nblocks
             this_block = get_block(blocks_ice(iblk),iblk)
             ilo = this_block%ilo

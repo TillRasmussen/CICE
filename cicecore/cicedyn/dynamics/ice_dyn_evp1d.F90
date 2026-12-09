@@ -55,7 +55,7 @@ module ice_dyn_evp1d
   ! Grid
   real   (kind=dbl_kind), allocatable, dimension(:)   :: &
      HTE_1d,HTN_1d, HTEm1_1d,HTNm1_1d, dxT_1d, dyT_1d, uarear_1d, &
-     DminTarea_1d
+     DminTarea_1d, dxhy_1d, dyhx_1d
 
   ! time varying
   real(kind=dbl_kind)   , allocatable, dimension(:)   ::                  &
@@ -100,7 +100,7 @@ module ice_dyn_evp1d
     ! local variables
 
     real(kind=dbl_kind)   , allocatable, dimension(:,:) :: G_dyT, G_dxT, G_uarear, &
-                                                           G_DminTarea
+                                                           G_DminTarea, G_dxhy, G_dyhx
     logical(kind=log_kind), allocatable, dimension(:,:) :: G_tmask
 
     integer(kind=int_kind) :: ierr
@@ -110,14 +110,14 @@ module ice_dyn_evp1d
     nx=nx_global+2*nghost
     ny=ny_global+2*nghost
 
-    allocate(G_dyT(nx,ny),G_dxT(nx,ny),G_uarear(nx,ny),G_DminTarea(nx,ny), &
+    allocate(G_dyT(nx,ny),G_dxT(nx,ny),G_uarear(nx,ny),G_DminTarea(nx,ny),G_dxhy(nx,ny),G_dyhx(nx,ny), &
              G_tmask(nx,ny),stat=ierr)
     if (ierr/=0) then
        call abort_ice(subname//' ERROR: allocating', file=__FILE__, line=__LINE__)
     endif
 
     ! gather from blks to global
-    call gather_static(G_uarear, G_dxT, G_dyT, G_DminTarea, G_tmask)
+    call gather_static(G_uarear, G_dxT, G_dyT, G_DminTarea, G_tmask, G_dxhy, G_dyhx)
 
     ! calculate number of water points (T and U). Only needed for the static version
     ! tmask in ocean/ice
@@ -128,7 +128,7 @@ module ice_dyn_evp1d
       call calc_nStoredTU
       call evp1d_alloc_static_nStored
       call numainit(1,nActive_TU_glob,nStored_TU_glob)
-      call convert_2d_1d_init(G_HTE, G_HTN, G_uarear, G_dxT, G_dyT, G_DminTarea)
+      call convert_2d_1d_init(G_HTE, G_HTN, G_uarear, G_dxT, G_dyT, G_DminTarea, G_dxhy, G_dyhx)
       call evp1d_alloc_static_halo()
       ! The halo geometry -- indxTij, nActive_TU_glob, nStored_TU_glob and the boundary types -- does
       ! not change, so the list is built once here.
@@ -144,7 +144,7 @@ module ice_dyn_evp1d
       endif
     endif
 
-    deallocate(G_dyT,G_dxT,G_uarear,G_DminTarea,G_tmask,stat=ierr)
+    deallocate(G_dyT,G_dxT,G_uarear,G_DminTarea,G_dxhy,G_dyhx,G_tmask,stat=ierr)
     if (ierr/=0) then
        call abort_ice(subname//' ERROR: deallocating', file=__FILE__, line=__LINE__)
     endif
@@ -243,7 +243,8 @@ module ice_dyn_evp1d
                               G_cdn_ocn   , G_aiu       , G_uocn     ,  G_vocn     ,      &
                               G_waterxU   , G_wateryU   , G_forcexU  , G_forceyU   ,      &
                               G_umassdti  , G_fmU       ,                                 &
-                              G_Tbu       , G_uvel     , G_vvel)
+                              G_Tbu       , G_uvel     , G_vvel,        &
+                              G_iceUmask)
 
 
        ! map from cpu to gpu (to) and back.
@@ -260,12 +261,12 @@ module ice_dyn_evp1d
        !$omp target data map(to: ee, ne, se, nw, sw, sse,                      &
        !$omp                 segTlo, segThi, segUlo, segUhi,                   &
        !$omp                 strength, dxT_1d, dyT_1d, DminTarea_1d,           &
-       !$omp                 HTE_1d,HTN_1d,HTEm1_1d,                           &
+       !$omp                 HTE_1d,HTN_1d,HTEm1_1d, dxhy_1d, dyhx_1d,         &
        !$omp                 HTNm1_1d,forcexU, forceyU, umassdti, fmU,         &
        !$omp                 uarear_1d,uvel_init, vvel_init, Tbu, Cb,          &
        !$omp                 str1, str2, str3, str4, str5, str6, str7, str8,   &
        !$omp                 cdn_ocn, aiu, uocn, vocn, waterxU, wateryU, rhow, &
-       !$omp                 rheofactU                                            &
+       !$omp                 rheofactU                                         &
        !$omp             map(tofrom: uvel,vvel,                                &
        !$omp                 stressp_1, stressp_2, stressp_3, stressp_4,       &
        !$omp                 stressm_1, stressm_2, stressm_3, stressm_4,       &
@@ -287,7 +288,7 @@ module ice_dyn_evp1d
        do ksub = 1,ndte        ! subcycling
           call stress_1d (ee, ne, se, nSegT, segTlo, segThi,                           &
                           uvel, vvel, dxT_1d, dyT_1d, strength,                      &
-                          DminTarea_1d, HTE_1d, HTN_1d, HTEm1_1d, HTNm1_1d,          &
+                          DminTarea_1d, HTE_1d, HTN_1d, HTEm1_1d, HTNm1_1d, dxhy_1d, dyhx_1d,          &
                           stressp_1,  stressp_2,  stressp_3,  stressp_4,             &
                           stressm_1,  stressm_2,  stressm_3,  stressm_4,             &
                           stress12_1, stress12_2, stress12_3, stress12_4,            &
@@ -417,6 +418,8 @@ module ice_dyn_evp1d
               HTN_1d    (1:nActive_TU_glob), &
               HTEm1_1d  (1:nActive_TU_glob), &
               HTNm1_1d  (1:nActive_TU_glob), &
+              dxhy_1d   (1:nActive_TU_glob), &
+              dyhx_1d   (1:nActive_TU_glob), &
               dxT_1d    (1:nActive_TU_glob), &
               dyT_1d    (1:nActive_TU_glob), &
               DminTarea_1d(1:nActive_TU_glob), &
@@ -637,19 +640,20 @@ module ice_dyn_evp1d
 
   end subroutine calc_2d_indices_init
 
-  subroutine gather_static(G_uarear, G_dxT, G_dyT, G_DminTarea, G_Tmask)
+  subroutine gather_static(G_uarear, G_dxT, G_dyT, G_DminTarea, G_Tmask, &
+                           G_dxhy, G_dyhx)
 
      ! In standalone  distrb_info is an integer. Not needed anyway
      use ice_communicate, only : master_task
      use ice_gather_scatter, only : gather_global
      use ice_domain, only : distrb_info
      use ice_grid, only: dyT, dxT, uarear, tmask
-     use ice_dyn_shared, only: DminTarea
+     use ice_dyn_shared, only: DminTarea, dxhy, dyhx
      implicit none
 
      ! nx, ny
      real(kind=dbl_kind)   , dimension(:,:), intent(out) :: G_uarear, G_dxT, G_dyT, &
-                                                            G_DminTarea
+                                                            G_DminTarea, G_dxhy, G_dyhx
      logical(kind=log_kind), dimension(:,:), intent(out) :: G_Tmask
 
      character(len=*), parameter :: subname = '(gather_static)'
@@ -658,6 +662,8 @@ module ice_dyn_evp1d
      G_dyT = c0
      G_dxT = c0
      G_DminTarea = c0
+     G_dxhy = c0
+     G_dyhx = c0
      G_tmask = .false.
 
      ! copy from distributed I_* to G_*
@@ -665,6 +671,13 @@ module ice_dyn_evp1d
      call gather_global(G_dxT   , dxT   , master_task, distrb_info, grid_ext=.true.)
      call gather_global(G_dyT   , dyT   , master_task, distrb_info, grid_ext=.true.)
      call gather_global(G_DminTarea, DminTarea, master_task, distrb_info, grid_ext=.true.)
+     ! ice_dyn_shared computes dxhy/dyhx over ilo..ihi, jlo..jhi only and then
+     ! halo-updates them, so the rim carries the FOLDED partner's value -- which
+     ! is what the 2-D stress reads.  Recomputing p5*(HTE-HTEm1) in place at a
+     ! tripole seam agrees only to a rounding, and the subcycle amplifies that
+     ! last bit, so take the array the 2-D actually uses.
+     call gather_global(G_dxhy  , dxhy  , master_task, distrb_info, grid_ext=.true.)
+     call gather_global(G_dyhx  , dyhx  , master_task, distrb_info, grid_ext=.true.)
      call gather_global(G_Tmask , Tmask , master_task, distrb_info, grid_ext=.true.)
 
   end subroutine gather_static
@@ -837,12 +850,12 @@ module ice_dyn_evp1d
 
 !=============================================================================
 
-  subroutine convert_2d_1d_init(G_HTE, G_HTN, G_uarear,  G_dxT, G_dyT, G_DminTarea)
+  subroutine convert_2d_1d_init(G_HTE, G_HTN, G_uarear,  G_dxT, G_dyT, G_DminTarea, G_dxhy, G_dyhx)
 
      implicit none
 
      real (kind=dbl_kind), dimension(:, :), intent(in) :: G_HTE, G_HTN, G_uarear, G_dxT, G_dyT, &
-                                                          G_DminTarea
+                                                          G_DminTarea, G_dxhy, G_dyhx
 
      ! local variables
 
@@ -912,6 +925,8 @@ module ice_dyn_evp1d
         HTN_1d(is)     = G_HTN(i, j)
         HTEm1_1d(is)   = G_HTE(i - 1, j)
         HTNm1_1d(is)   = G_HTN(i, j - 1)
+        dxhy_1d(is)    = G_dxhy(i, j)
+        dyhx_1d(is)    = G_dyhx(i, j)
      end do
 
   end subroutine convert_2d_1d_init
@@ -925,7 +940,7 @@ module ice_dyn_evp1d
                                G_strength  , G_cdn_ocn   , G_aiu       , G_uocn      , &
                                G_vocn      , G_waterxU   , G_wateryU   , G_forcexU   , &
                                G_forceyU   , G_umassdti  , G_fmU       ,  G_Tbu      , &
-                               G_uvel      , G_vvel      )
+                               G_uvel      , G_vvel      , G_iceUmask)
 
      implicit none
 
@@ -939,6 +954,8 @@ module ice_dyn_evp1d
         G_vocn      , G_waterxU   , G_wateryU   , G_forcexU  , &
         G_forceyU   , G_umassdti  , G_fmU       , G_Tbu      , &
         G_uvel      , G_vvel
+
+     logical(kind=log_kind), dimension(:, :), intent(in) :: G_iceUmask
 
      integer(kind=int_kind) ::  lo, up, is, i, j
      character(len=*), parameter :: subname = '(convert_2d_1d_dyn)'
@@ -969,10 +986,16 @@ module ice_dyn_evp1d
         ! than rheo_area_min.  #1133 added this factor to the 2-D stepu but
         ! not to this kernel, so the two solvers disagreed on any grid with
         ! marginal ice -- gx3 shows it, a solid-ice box grid does not.
-        if (free_drift_approx .and. G_aiu(i, j) <= rheo_area_min) then
-           rheofactU(is) = c0
-        else
-           rheofactU(is) = c1
+        ! dyn_prep2 only touches rheofactU inside its icellU loop; outside
+        ! that loop the array keeps the c1 it was initialised with.  Applying
+        ! the rule at every slot set 0 where the 2-D still had 1.
+        rheofactU(is) = c1
+        if (free_drift_approx .and. G_iceUmask(i, j)) then
+           if (G_aiu(i, j) > rheo_area_min) then
+              rheofactU(is) = c1
+           else
+              rheofactU(is) = c0
+           endif
         endif
         uocn(is)       = G_uocn(i, j)
         vocn(is)       = G_vocn(i, j)
@@ -1233,6 +1256,8 @@ module ice_dyn_evp1d
         HTEm1_1d(is)=c0
         HTN_1d(is)=c0
         HTNm1_1d(is)=c0
+        dxhy_1d(is)=c0
+        dyhx_1d(is)=c0
         strength(is)= c0
         stress12_1(is)=c0
         stress12_2(is)=c0
@@ -1456,6 +1481,8 @@ module ice_dyn_evp1d
   end subroutine halo_point
 
 !=======================================================================
+
+
 
   subroutine evp1d_halo_update()
 

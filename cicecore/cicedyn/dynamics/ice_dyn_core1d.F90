@@ -70,7 +70,7 @@ module ice_dyn_core1d
   ! arguments ------------------------------------------------------------------
   subroutine stress_1d (ee, ne, se, nSeg, segLo, segHi,                         &
                         uvel, vvel, dxT, dyT, strength,                  &
-                        DminTarea, hte, htn, htem1, htnm1,               &
+                        DminTarea, hte, htn, htem1, htnm1, dxhyA, dyhxA,               &
                         stressp_1,  stressp_2,  stressp_3,  stressp_4,   &
                         stressm_1,  stressm_2,  stressm_3,  stressm_4,   &
                         stress12_1, stress12_2, stress12_3, stress12_4,  &
@@ -98,6 +98,8 @@ module ice_dyn_core1d
       uvel     , & ! x-component of velocity (m/s)
       vvel     , & ! y-component of velocity (m/s)
       dxT      , & ! width of T-cell through the middle (m)
+      dxhyA    , & ! 0.5*(HTE - HTE(i-1)), from ice_dyn_shared
+      dyhxA    , & ! 0.5*(HTN - HTN(j-1)), from ice_dyn_shared
       dyT      , & ! height of T-cell through the middle (m)
       DminTarea, & ! deltamin*tarea, from the 2-D solver's own array
       hte      , &
@@ -169,16 +171,16 @@ module ice_dyn_core1d
     !$omp         tmp_vvel_ne, tmp_uvel_ne, tmp_uvel_se      , &
     !$omp         tmp_uvel_cc, tmp_vvel_cc, tmp_dxT, tmp_dyT , &
     !$omp         tmp_cxp, tmp_cyp, tmp_cxm, tmp_cym         , &
-    !$omp         tmp_strength, tmp_DminTarea                , &
-    !$omp         tmp_dxhy, tmp_dyhx)                          &
-    !$omp  shared(uvel,vvel,dxT,dyT,htn,hte,htnm1,htem1      , &
-    !$omp         DminTarea, segLo, segHi, nSeg              , &
-    !$omp         str1,str2,str3,str4,str5,str6,str7,str8    , &
-    !$omp         stressp_1,stressp_2,stressp_3,stressp_4    , &
-    !$omp         stressm_1,stressm_2,stressm_3,stressm_4    , &
-    !$omp         stress12_1,stress12_2,stress12_3,stress12_4, &
-    !$omp         arlx1i, denom1, e_factor                   , &
-    !$omp         epp2i, capping,                              &
+    !$omp         tmp_strength, tmp_DminTarea                ,               &
+    !$omp         tmp_dxhy, tmp_dyhx)                                        &
+    !$omp  shared(uvel,vvel,dxT,dyT,htn,hte,htnm1,htem1      ,               &
+    !$omp         DminTarea, dxhyA, dyhxA, segLo, segHi, nSeg              , &
+    !$omp         str1,str2,str3,str4,str5,str6,str7,str8    ,               &
+    !$omp         stressp_1,stressp_2,stressp_3,stressp_4    ,               &
+    !$omp         stressm_1,stressm_2,stressm_3,stressm_4    ,               &
+    !$omp         stress12_1,stress12_2,stress12_3,stress12_4,               &
+    !$omp         arlx1i, denom1, e_factor                   ,               &
+    !$omp         epp2i, capping,                                            &
     !$omp         strength,ee,se,ne,revp)
 #endif
 
@@ -201,8 +203,11 @@ module ice_dyn_core1d
       tmp_cym       = -(c1p5 * htem1(is) - p5 * hte(is))
       tmp_strength  = strength(is)
       tmp_DminTarea = DminTarea(is)
-      tmp_dxhy      = p5 * (hte(is) - htem1(is))
-      tmp_dyhx      = p5 * (htn(is) - htnm1(is))
+      ! Not p5*(hte-htem1): ice_dyn_shared halo-updates these, so at a
+      ! tripole seam the rim value is the folded partner, not the local
+      ! difference, and the two agree only to a rounding.
+      tmp_dxhy      = dxhyA(is)
+      tmp_dyhx      = dyhxA(is)
 
       !--------------------------------------------------------------------------
       ! strain rates - NOTE these are actually strain rates * area  (m^2/s)
