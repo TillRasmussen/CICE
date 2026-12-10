@@ -1743,7 +1743,7 @@
               + dxhy(i,j)*(-csigpne + csigmne) + dyhx(i,j)*csig12ne
 
          ! northwest (i+1,j)
-         str(i,j,2) = strp_tmp + strm_tmp - str12we &
+         str(i,j,2) = strp_tmp + strm_tmp - str12we  &
               + dxhy(i,j)*(-csigpnw + csigmnw) + dyhx(i,j)*csig12nw
 
          strp_tmp  = p25*dyT(i,j)*(p333*ssigps  + p166*ssigpn)
@@ -1754,7 +1754,7 @@
               + dxhy(i,j)*(-csigpse + csigmse) + dyhx(i,j)*csig12se
 
          ! southwest (i+1,j+1)
-         str(i,j,4) = strp_tmp + strm_tmp + str12we &
+         str(i,j,4) = strp_tmp + strm_tmp + str12we  &
               + dxhy(i,j)*(-csigpsw + csigmsw) + dyhx(i,j)*csig12sw
 
          !-----------------------------------------------------------------
@@ -1768,7 +1768,7 @@
               - dyhx(i,j)*(csigpne + csigmne) + dxhy(i,j)*csig12ne
 
          ! southeast (i,j+1)
-         str(i,j,6) = strp_tmp - strm_tmp - str12sn &
+         str(i,j,6) = strp_tmp - strm_tmp - str12sn  &
               - dyhx(i,j)*(csigpse + csigmse) + dxhy(i,j)*csig12se
 
          strp_tmp  = p25*dxT(i,j)*(p333*ssigpw  + p166*ssigpe)
@@ -1779,7 +1779,7 @@
               - dyhx(i,j)*(csigpnw + csigmnw) + dxhy(i,j)*csig12nw
 
          ! southwest (i+1,j+1)
-         str(i,j,8) = strp_tmp - strm_tmp + str12sn &
+         str(i,j,8) = strp_tmp - strm_tmp + str12sn  &
               - dyhx(i,j)*(csigpsw + csigmsw) + dxhy(i,j)*csig12sw
 
       enddo                     ! ij
@@ -1815,7 +1815,7 @@
       use ice_dyn_shared, only: strain_rates_T, &
                                 visc_replpress, e_factor
 
-      integer (kind=int_kind), intent(in) :: &
+      integer (kind=int_kind), intent(in) ::    &
          nx_block, ny_block, & ! block dimensions
          icellT                ! no. of cells where iceTmask = .true.
 
@@ -1958,7 +1958,7 @@
          indxUi   , & ! compressed index in i-direction
          indxUj       ! compressed index in j-direction
 
-      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
+      real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
          uarea    , & ! area of U point
          etax2U   , & ! 2*eta at the U point
          shearU   , & ! shearU array
@@ -2005,7 +2005,7 @@
             ! minimal extra calculations here even though it seems like there is
             call visc_replpress (strengthU(i,j), DminUarea, deltaU(i,j), &
                                  lzetax2U      , letax2U  , lrep_prsU)
-            stress12U(i,j) = (stress12U(i,j)*(c1-arlx1i*revp) &
+            stress12U(i,j) = (stress12U(i,j)*(c1-arlx1i*revp)            &
                              + arlx1i*p5*letax2U*shearU(i,j)) * denom1
          enddo
 
@@ -2337,7 +2337,7 @@
       do ij = 1, icell
          i = indxi(ij)
          j = indxj(ij)
-         strinty(i,j) = rheofactE(i,j) * arear(i,j) * &
+         strinty(i,j) = rheofactE(i,j) * arear(i,j) *                      &
               ( p5 * dxE(i,j)  * ( stressp(i  ,j  )  - stressp (i  ,j-1) ) &
               - (p5/ dxE(i,j)) * ( (dxU(i  ,j  )**2) * stressm (i  ,j  )   &
                                   -(dxU(i  ,j-1)**2) * stressm (i  ,j-1) ) &

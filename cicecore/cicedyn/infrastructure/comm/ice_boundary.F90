@@ -87,10 +87,10 @@
 
    type, public :: ice_halo
       integer (int_kind) ::  &
-         communicator,     &! communicator to use for update messages
-         numLocalBlocks,   &! number of local blocks, needed for halo fill
-         numLocalCopies,   &! num local copies for halo update
-         tripoleRows        ! number of rows in tripole buffer
+         communicator,       &! communicator to use for update messages
+         numLocalBlocks,     &! number of local blocks, needed for halo fill
+         numLocalCopies,     &! num local copies for halo update
+         tripoleRows          ! number of rows in tripole buffer
 
       logical (log_kind) ::  &
          tripoleTFlag       ! NS boundary is a tripole T-fold
@@ -103,13 +103,13 @@
          dstLocalAddr       ! dst addresses for each local copy
 
       character (char_len) :: &
-         nsBoundaryType,   &! type of boundary to use in logical ns dir
-         ewBoundaryType     ! type of boundary to use in logical ew dir
+         nsBoundaryType,      &! type of boundary to use in logical ns dir
+         ewBoundaryType        ! type of boundary to use in logical ew dir
 
 #ifndef NO_MPI
-      integer (int_kind) ::  &
-         numMsgSend,       &! number of messages to send halo update
-         numMsgRecv         ! number of messages to recv halo update
+      integer (int_kind) ::   &
+         numMsgSend,          &! number of messages to send halo update
+         numMsgRecv            ! number of messages to recv halo update
 
       integer (int_kind), dimension(:), pointer :: &
          recvTask,         &! task from which to recv each msg
@@ -125,12 +125,12 @@
 #endif
    end type
 
-   public :: ice_HaloCreate, &
-             ice_HaloMask, &
-             ice_HaloUpdate, &
+   public :: ice_HaloCreate,        &
+             ice_HaloMask,          &
+             ice_HaloUpdate,        &
              ice_HaloUpdate_stress, &
-             ice_HaloExtrapolate, &
-             ice_HaloDestroy, &
+             ice_HaloExtrapolate,   &
+             ice_HaloDestroy,       &
              ice_HaloTripoleParams
 
    interface ice_HaloUpdate  ! generic interface
@@ -195,7 +195,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::             &
+   integer (int_kind) ::           &
       istat,                       &! allocate status flag
       numProcs,                    &! num of processors involved
       communicator,                &! communicator for message passing
@@ -222,8 +222,8 @@ contains
       sendCount, recvCount          ! count number of words to each proc
 
    logical (log_kind) :: &
-      tripoleBlock,         &! flag for identifying north tripole blocks
-      tripoleTFlag           ! flag for processing tripole buffer as T-fold
+      tripoleBlock,      &! flag for identifying north tripole blocks
+      tripoleTFlag        ! flag for processing tripole buffer as T-fold
 
    character(len=*), parameter :: subname = '(ice_HaloCreate)'
 
@@ -234,7 +234,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   call ice_distributionGet(dist,          &
+   call ice_distributionGet(dist,                    &
                             nprocs = numProcs,       &
                             communicator = communicator)
 
@@ -244,14 +244,14 @@ contains
    halo%ewBoundaryType = ewBoundaryType
    halo%nsBoundaryType = nsBoundaryType
 
-   blockSizeX = nx_block - 2*nghost
-   blockSizeY = ny_block - 2*nghost
+   blockSizeX   = nx_block - 2*nghost
+   blockSizeY   = ny_block - 2*nghost
    eastMsgSize  = nghost*blockSizeY
    westMsgSize  = nghost*blockSizeY
    southMsgSize = nghost*blockSizeX
    northMsgSize = nghost*blockSizeX
-   cornerMsgSize = nghost*nghost
-   tripoleRows = nghost+1
+   cornerMsgSize= nghost*nghost
+   tripoleRows  = nghost+1
 
    !*** store some block info to fill haloes properly
    call ice_distributionGet(dist, numLocalBlocks=halo%numLocalBlocks)
@@ -273,8 +273,8 @@ contains
       tripoleTFlag = .false.
    endif
    halo%tripoleTFlag = tripoleTFlag
-   halo%tripoleRows = tripoleRows
-   tripoleMsgSize = tripoleRows*blockSizeX
+   halo%tripoleRows  = tripoleRows
+   tripoleMsgSize    = tripoleRows*blockSizeX
    tripoleMsgSizeOut = tripoleRows*nx_block
 
 !-----------------------------------------------------------------------
@@ -643,14 +643,14 @@ contains
             halo%recvAddr(3,bufSizeRecv,numMsgRecv), &
             stat = istat)
 
-   halo%sendTask = 0
-   halo%recvTask = 0
-   halo%sizeSend = 0
-   halo%sizeRecv = 0
-   halo%tripSend = 0
-   halo%tripRecv = 0
-   halo%sendAddr = 0
-   halo%recvAddr = 0
+   halo%sendTask   = 0
+   halo%recvTask   = 0
+   halo%sizeSend   = 0
+   halo%sizeRecv   = 0
+   halo%tripSend   = 0
+   halo%tripRecv   = 0
+   halo%sendAddr   = 0
+   halo%recvAddr   = 0
    halo%numMsgSend = 0
    halo%numMsgRecv = 0
 #endif
@@ -910,23 +910,23 @@ contains
 !-----------------------------------------------------------------------
 
    integer (int_kind) :: &
-      istat,                    &! allocate status flag
-      communicator,             &! communicator for message passing
-      numLocalCopies,           &! num local copies for halo update
-      numLocalBlocks,           &! num local blocks for halo fill
-      tripoleRows                ! number of rows in tripole buffer
+      istat,             &! allocate status flag
+      communicator,      &! communicator for message passing
+      numLocalCopies,    &! num local copies for halo update
+      numLocalBlocks,    &! num local blocks for halo fill
+      tripoleRows         ! number of rows in tripole buffer
 
    logical (log_kind) :: &
-      tripoleTFlag,             &! flag for processing tripole buffer as T-fold
-      tmpflag                    ! temporary flag for setting halomask along T-fold
+      tripoleTFlag,      &! flag for processing tripole buffer as T-fold
+      tmpflag             ! temporary flag for setting halomask along T-fold
 
 #ifndef NO_MPI
    integer (int_kind) :: &
-      n,nmsg,scnt,              &! counters
-      icel,jcel,nblock,         &! gridcell index
-      numMsgSend, numMsgRecv,   &! number of messages for this halo
-      lbufSizeSend,             &! buffer size for send messages
-      lbufSizeRecv               ! buffer size for recv messages
+      n,nmsg,scnt,            &! counters
+      icel,jcel,nblock,       &! gridcell index
+      numMsgSend, numMsgRecv, &! number of messages for this halo
+      lbufSizeSend,           &! buffer size for send messages
+      lbufSizeRecv             ! buffer size for recv messages
 #endif
 
    character(len=*), parameter :: subname = '(ice_HaloMask)'
@@ -1107,7 +1107,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -1123,11 +1123,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   real (dbl_kind) :: &
+   real (dbl_kind) ::     &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -1136,7 +1136,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -1250,7 +1250,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8,      &
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -1706,7 +1706,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -1722,11 +1722,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   real (real_kind) :: &
+   real (real_kind) ::    &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -1735,7 +1735,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -1822,8 +1822,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -1832,8 +1832,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -1849,7 +1849,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR4,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR4,      &
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -1881,7 +1881,7 @@ contains
       end do
 
       len = halo%SizeSend(nmsg)*nz*nt
-      call MPI_ISEND(bufSend(1,nmsg), len, mpiR4, &
+      call MPI_ISEND(bufSend(1,nmsg), len, mpiR4,     &
                      halo%sendTask(nmsg),             &
                      mpitagHalo + my_task,            &
                      halo%communicator, sndRequest(nmsg), ierr)
@@ -1904,9 +1904,9 @@ contains
       ! fill outer boundary as needed
       ! only fill corners if both edges are being filled
       do iblk = 1, halo%numLocalBlocks
-         call get_block_parameter(halo%blockGlobalID(iblk),     &
-                                  ilo=ilo,       ihi=ihi,       &
-                                  jlo=jlo,       jhi=jhi,       &
+         call get_block_parameter(halo%blockGlobalID(iblk), &
+                                  ilo=ilo,       ihi=ihi,   &
+                                  jlo=jlo,       jhi=jhi,   &
                                   iblock=iblock, jblock=jblock)
          if (ewfillouter .or. iblock > 1) then              ! west edge
             do i = 1,nghost
@@ -2301,7 +2301,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -2317,11 +2317,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -2330,7 +2330,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -2417,8 +2417,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -2427,8 +2427,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -2444,7 +2444,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, MPI_INTEGER,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, MPI_INTEGER,&
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -2477,8 +2477,8 @@ contains
 
       len = halo%SizeSend(nmsg)*nz*nt
       call MPI_ISEND(bufSend(1,nmsg), len, MPI_INTEGER, &
-                     halo%sendTask(nmsg),             &
-                     mpitagHalo + my_task,            &
+                     halo%sendTask(nmsg),               &
+                     mpitagHalo + my_task,              &
                      halo%communicator, sndRequest(nmsg), ierr)
    end do
 #endif
@@ -2499,9 +2499,9 @@ contains
       ! fill outer boundary as needed
       ! only fill corners if both edges are being filled
       do iblk = 1, halo%numLocalBlocks
-         call get_block_parameter(halo%blockGlobalID(iblk),     &
-                                  ilo=ilo,       ihi=ihi,       &
-                                  jlo=jlo,       jhi=jhi,       &
+         call get_block_parameter(halo%blockGlobalID(iblk), &
+                                  ilo=ilo,       ihi=ihi,   &
+                                  jlo=jlo,       jhi=jhi,   &
                                   iblock=iblock, jblock=jblock)
          if (ewfillouter .or. iblock > 1) then              ! west edge
             do i = 1,nghost
@@ -2981,7 +2981,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -2997,11 +2997,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   real (dbl_kind) :: &
+   real (dbl_kind) ::     &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -3010,7 +3010,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -3097,8 +3097,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -3107,8 +3107,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -3124,9 +3124,9 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8,  &
-                     halo%recvTask(nmsg),              &
-                     mpitagHalo + halo%recvTask(nmsg), &
+      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8,     &
+                     halo%recvTask(nmsg),             &
+                     mpitagHalo + halo%recvTask(nmsg),&
                      halo%communicator, rcvRequest(nmsg), ierr)
    end do
 
@@ -3157,8 +3157,8 @@ contains
 
       len = halo%SizeSend(nmsg)*nz*nt
       call MPI_ISEND(bufSend(1,nmsg), len, mpiR8, &
-                     halo%sendTask(nmsg),             &
-                     mpitagHalo + my_task,            &
+                     halo%sendTask(nmsg),         &
+                     mpitagHalo + my_task,        &
                      halo%communicator, sndRequest(nmsg), ierr)
    end do
 #endif
@@ -3179,9 +3179,9 @@ contains
       ! fill outer boundary as needed
       ! only fill corners if both edges are being filled
       do iblk = 1, halo%numLocalBlocks
-         call get_block_parameter(halo%blockGlobalID(iblk),     &
-                                  ilo=ilo,       ihi=ihi,       &
-                                  jlo=jlo,       jhi=jhi,       &
+         call get_block_parameter(halo%blockGlobalID(iblk),   &
+                                  ilo=ilo,       ihi=ihi,     &
+                                  jlo=jlo,       jhi=jhi,     &
                                   iblock=iblock, jblock=jblock)
          if (ewfillouter .or. iblock > 1) then              ! west edge
             do i = 1,nghost
@@ -3391,7 +3391,7 @@ contains
             elseif (halo%nsBoundaryType == 'linear_extrap'  ) then
                do j = 1,nghost
                do i = ilo-nghost,ihi+nghost
-                  array(i,j,:,iblk) = array(i,jlo,:,iblk) - &
+                  array(i,j,:,iblk) = array(i,jlo,:,iblk) -     &
                      real((nghost-j+1),dbl_kind)*(array(i,jlo+1,:,iblk)-array(i,jlo,:,iblk))
                enddo
                enddo
@@ -3576,7 +3576,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -3592,11 +3592,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   real (real_kind) :: &
+   real (real_kind) ::    &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -3605,7 +3605,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -3692,8 +3692,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -3702,8 +3702,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -3719,7 +3719,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR4,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR4,      &
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -3751,7 +3751,7 @@ contains
       end do
 
       len = halo%SizeSend(nmsg)*nz*nt
-      call MPI_ISEND(bufSend(1,nmsg), len, mpiR4, &
+      call MPI_ISEND(bufSend(1,nmsg), len, mpiR4,     &
                      halo%sendTask(nmsg),             &
                      mpitagHalo + my_task,            &
                      halo%communicator, sndRequest(nmsg), ierr)
@@ -4171,7 +4171,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -4187,11 +4187,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -4200,7 +4200,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -4287,8 +4287,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -4297,8 +4297,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -4314,7 +4314,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, MPI_INTEGER,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, MPI_INTEGER,&
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -4347,8 +4347,8 @@ contains
 
       len = halo%SizeSend(nmsg)*nz*nt
       call MPI_ISEND(bufSend(1,nmsg), len, MPI_INTEGER, &
-                     halo%sendTask(nmsg),             &
-                     mpitagHalo + my_task,            &
+                     halo%sendTask(nmsg),               &
+                     mpitagHalo + my_task,              &
                      halo%communicator, sndRequest(nmsg), ierr)
    end do
 #endif
@@ -4762,7 +4762,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -4778,11 +4778,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   real (dbl_kind) :: &
+   real (dbl_kind) ::     &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -4791,7 +4791,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -4815,7 +4815,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   if (fieldLoc  == field_loc_unknown .or. &
+   if (fieldLoc  == field_loc_unknown .or.  &
        fieldKind == field_type_unknown) then
       call abort_ice(subname//'ERROR: use of field_loc/type_unknown not allowed')
       return
@@ -4878,8 +4878,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -4888,8 +4888,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -4905,7 +4905,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8,      &
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -4937,7 +4937,7 @@ contains
       end do
 
       len = halo%SizeSend(nmsg)*nz*nt
-      call MPI_ISEND(bufSend(1,nmsg), len, mpiR8, &
+      call MPI_ISEND(bufSend(1,nmsg), len, mpiR8,     &
                      halo%sendTask(nmsg),             &
                      mpitagHalo + my_task,            &
                      halo%communicator, sndRequest(nmsg), ierr)
@@ -5357,7 +5357,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -5373,11 +5373,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   real (real_kind) :: &
+   real (real_kind) ::    &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -5386,7 +5386,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -5473,8 +5473,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -5483,8 +5483,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -5500,7 +5500,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR4,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR4,      &
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -5532,7 +5532,7 @@ contains
       end do
 
       len = halo%SizeSend(nmsg)*nz*nt
-      call MPI_ISEND(bufSend(1,nmsg), len, mpiR4, &
+      call MPI_ISEND(bufSend(1,nmsg), len, mpiR4,     &
                      halo%sendTask(nmsg),             &
                      mpitagHalo + my_task,            &
                      halo%communicator, sndRequest(nmsg), ierr)
@@ -5952,7 +5952,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) ::           &
+   integer (int_kind) ::  &
       i,j,k,l,n,nmsg,     &! dummy loop indices
       ilo,ihi,jlo,jhi,    &! block sizes for fill
       iblk,iblock,jblock, &! global block indices
@@ -5968,11 +5968,11 @@ contains
       iAvgOff,            &! its mirror offset; iAvgLo = 0 means not degenerate
       isign                ! sign factor for tripole grids
 
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       fill,               &! value to use for unknown points
       x1,x2,xavg           ! scalars for enforcing symmetry at U pts
 
-   logical (log_kind) :: &
+   logical (log_kind) ::  &
       ewfillouter,        &! fill outer boundary ew
       nsfillouter,        &! fill outer boundary ns
       ltripoleOnly         ! local flag to execute halo only across tripole seam
@@ -5981,7 +5981,7 @@ contains
       bufTripole           ! 4d tripole buffer
 
 #ifndef NO_MPI
-   integer (int_kind) :: &
+   integer (int_kind) ::  &
       ierr,               &! error or status flag for MPI,alloc
       len                  ! length of message
 
@@ -6068,8 +6068,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -6078,8 +6078,8 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),   &
-            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),   &
+   allocate(bufSend(bufSizeSend*nz*nt, halo%numMsgSend),&
+            bufRecv(bufSizeRecv*nz*nt, halo%numMsgRecv),&
             stat=istat)
 
    if (istat > 0) then
@@ -6095,7 +6095,7 @@ contains
 
    do nmsg=1,halo%numMsgRecv
       len = halo%SizeRecv(nmsg)*nz*nt
-      call MPI_IRECV(bufRecv(1,nmsg), len, MPI_INTEGER,  &
+      call MPI_IRECV(bufRecv(1,nmsg), len, MPI_INTEGER,&
                      halo%recvTask(nmsg),              &
                      mpitagHalo + halo%recvTask(nmsg), &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -6128,8 +6128,8 @@ contains
 
       len = halo%SizeSend(nmsg)*nz*nt
       call MPI_ISEND(bufSend(1,nmsg), len, MPI_INTEGER, &
-                     halo%sendTask(nmsg),             &
-                     mpitagHalo + my_task,            &
+                     halo%sendTask(nmsg),               &
+                     mpitagHalo + my_task,              &
                      halo%communicator, sndRequest(nmsg), ierr)
    end do
 #endif
@@ -6579,7 +6579,7 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   if (fieldLoc  == field_loc_unknown .or. &
+   if (fieldLoc  == field_loc_unknown .or.  &
        fieldKind == field_type_unknown) then
       call abort_ice(subname//'ERROR: use of field_loc/type_unknown not allowed')
       return
@@ -6620,8 +6620,8 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   allocate(sndRequest(halo%numMsgSend), &
-            rcvRequest(halo%numMsgRecv), &
+   allocate(sndRequest(halo%numMsgSend),                &
+            rcvRequest(halo%numMsgRecv),                &
             sndStatus(MPI_STATUS_SIZE,halo%numMsgSend), &
             rcvStatus(MPI_STATUS_SIZE,halo%numMsgRecv), stat=istat)
 
@@ -6630,7 +6630,7 @@ contains
       return
    endif
 
-   allocate(bufSend(bufSizeSend, halo%numMsgSend), &
+   allocate(bufSend(bufSizeSend, halo%numMsgSend),      &
             bufRecv(bufSizeRecv, halo%numMsgRecv), stat=istat)
 
    if (istat > 0) then
@@ -6647,7 +6647,7 @@ contains
    do nmsg=1,halo%numMsgRecv
 
       len = halo%SizeRecv(nmsg)
-      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8, &
+      call MPI_IRECV(bufRecv(1,nmsg), len, mpiR8,       &
                      halo%recvTask(nmsg),               &
                      mpitagHalo + halo%recvTask(nmsg),  &
                      halo%communicator, rcvRequest(nmsg), ierr)
@@ -6673,7 +6673,7 @@ contains
       end do
 
       len = halo%SizeSend(nmsg)
-      call MPI_ISEND(bufSend(1,nmsg), len, mpiR8, &
+      call MPI_ISEND(bufSend(1,nmsg), len, mpiR8,       &
                      halo%sendTask(nmsg),               &
                      mpitagHalo + my_task,              &
                      halo%communicator, sndRequest(nmsg), ierr)
@@ -6909,9 +6909,9 @@ contains
 !  copy messages to fill halo regions (ghost cells).
 
    integer (int_kind), intent(in) :: &
-      srcProc,               &! source processor for communication
-      dstProc,               &! destination processor for communication
-      msgSize                 ! number of words for this message
+      srcProc,          &! source processor for communication
+      dstProc,          &! destination processor for communication
+      msgSize            ! number of words for this message
 
    integer (int_kind), dimension(:), intent(inout) :: &
       sndCounter,       &! array for counting messages to be sent
@@ -7006,15 +7006,15 @@ contains
 !
 !-----------------------------------------------------------------------
 
-   integer (int_kind) :: &
-      srcProc, srcLocalID,   &! source block location in distribution
-      dstProc, dstLocalID,   &! destination block location in distribution
-      msgIndx,               &! message counter and index into msg array
+   integer (int_kind) ::          &
+      srcProc, srcLocalID,        &! source block location in distribution
+      dstProc, dstLocalID,        &! destination block location in distribution
+      msgIndx,                    &! message counter and index into msg array
       ibSrc, ieSrc, jbSrc, jeSrc, &! phys domain info for source block
       ibDst, ieDst, jbDst, jeDst, &! phys domain info for dest   block
-      nxGlobal,              &! size of global domain in e-w direction
-      bufSize,               &! size of message buffer
-      i,j,n                   ! dummy loop index
+      nxGlobal,                   &! size of global domain in e-w direction
+      bufSize,                    &! size of message buffer
+      i,j,n                        ! dummy loop index
 
    integer (int_kind), dimension(:), pointer :: &
       iGlobal                 ! global i index for location in tripole
@@ -7069,20 +7069,20 @@ contains
    if (srcProc == my_task+1 .or. dstProc == my_task+1) then
 
       if (srcBlock >= 0 .and. dstBlock >= 0) then
-         call get_block_parameter(srcBlock, &
-                                     ilo=ibSrc, ihi=ieSrc,   &
+         call get_block_parameter(srcBlock,                 &
+                                     ilo=ibSrc, ihi=ieSrc,  &
                                      jlo=jbSrc, jhi=jeSrc)
       else ! tripole - need iGlobal info
-         call get_block_parameter(abs(srcBlock), &
-                                     ilo=ibSrc, ihi=ieSrc,        &
-                                     jlo=jbSrc, jhi=jeSrc,        &
+         call get_block_parameter(abs(srcBlock),            &
+                                     ilo=ibSrc, ihi=ieSrc,  &
+                                     jlo=jbSrc, jhi=jeSrc,  &
                                      i_glob=iGlobal)
 
       endif
 
       if (dstBlock /= 0) then
-         call get_block_parameter(abs(dstBlock), &
-                                     ilo=ibDst, ihi=ieDst,   &
+         call get_block_parameter(abs(dstBlock),            &
+                                     ilo=ibDst, ihi=ieDst,  &
                                      jlo=jbDst, jhi=jeDst)
       endif
 
@@ -8305,7 +8305,7 @@ end subroutine ice_HaloDestroy
 
       integer (int_kind), intent(in) :: fieldKind, fieldLoc, nxGlobal
       logical (log_kind), intent(in) :: tripoleTFlag
-      integer (int_kind), intent(out) :: isign, ioffset, joffset, &
+      integer (int_kind), intent(out) :: isign, ioffset, joffset,      &
                                          iAvgLo, iAvgHi, iAvgOff
 
       character(len=*), parameter :: subname = '(ice_HaloTripoleParams)'

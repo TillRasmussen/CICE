@@ -100,22 +100,22 @@
          fld4(:,:,:,:)    ! 4 bundled fields
 
       real (kind=dbl_kind), dimension (:,:,:), allocatable, public :: &
-         uvel_init       , & ! x-component of velocity (m/s), beginning of timestep
-         vvel_init           ! y-component of velocity (m/s), beginning of timestep
+         uvel_init    , & ! x-component of velocity (m/s), beginning of timestep
+         vvel_init        ! y-component of velocity (m/s), beginning of timestep
 
       real (kind=dbl_kind), dimension (:,:,:), allocatable, public :: &
-         uvelN_init      , & ! x-component of velocity (m/s), beginning of timestep
-         vvelN_init          ! y-component of velocity (m/s), beginning of timestep
+         uvelN_init   , & ! x-component of velocity (m/s), beginning of timestep
+         vvelN_init       ! y-component of velocity (m/s), beginning of timestep
 
       real (kind=dbl_kind), dimension (:,:,:), allocatable, public :: &
-         uvelE_init      , & ! x-component of velocity (m/s), beginning of timestep
-         vvelE_init          ! y-component of velocity (m/s), beginning of timestep
+         uvelE_init   , & ! x-component of velocity (m/s), beginning of timestep
+         vvelE_init       ! y-component of velocity (m/s), beginning of timestep
 
       logical (kind=log_kind), dimension (:,:,:), allocatable, public :: &
-         iceTmask, &   ! ice extent mask (T-cell)
-         iceUmask, &   ! ice extent mask (U-cell)
-         iceNmask, &   ! ice extent mask (N-cell)
-         iceEmask      ! ice extent mask (E-cell)
+         iceTmask     , & ! ice extent mask (T-cell)
+         iceUmask     , & ! ice extent mask (U-cell)
+         iceNmask     , & ! ice extent mask (N-cell)
+         iceEmask         ! ice extent mask (E-cell)
 
       real (kind=dbl_kind), allocatable, public :: &
          DminTarea(:,:,:)    ! deltamin * tarea (m^2/s)
@@ -137,11 +137,11 @@
          seabed_stress       ! if true, seabed stress for landfast on
 
       real (kind=dbl_kind), public ::    &
-         k1              , & ! 1st free parameter for seabed1 grounding parameterization
-         k2              , & ! second free parameter (N/m^3) for seabed1 grounding parametrization
-         alphab          , & ! alphab=Cb factor in Lemieux et al 2015
-         threshold_hw        ! max water depth for grounding
-                             ! see keel data from Amundrud et al. 2004 (JGR)
+         k1           , & ! 1st free parameter for seabed1 grounding parameterization
+         k2           , & ! second free parameter (N/m^3) for seabed1 grounding parametrization
+         alphab       , & ! alphab=Cb factor in Lemieux et al 2015
+         threshold_hw     ! max water depth for grounding
+                          ! see keel data from Amundrud et al. 2004 (JGR)
 
       interface strain_rates_T
          module procedure strain_rates_Tdt
@@ -471,7 +471,7 @@
       else                        ! Hunke, JCP 2013 with modified stress eq
          revp   = c0
          arlx   = c2 * elasticDamp * real(ndte,kind=dbl_kind)
-         arlx1i   = c1/arlx
+         arlx1i = c1/arlx
          brlx   = real(ndte,kind=dbl_kind)
          denom1 = c1/(c1+arlx1i)
       endif
@@ -501,18 +501,18 @@
          ilo,ihi,jlo,jhi       ! beginning and end of physical domain
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
-         aice    , & ! concentration of ice
-         vice    , & ! volume per unit area of ice          (m)
-         vsno        ! volume per unit area of snow         (m)
+         aice, &  ! concentration of ice
+         vice, &  ! volume per unit area of ice          (m)
+         vsno     ! volume per unit area of snow         (m)
 
       logical (kind=log_kind), dimension (nx_block,ny_block), intent(in) :: &
-         Tmask       ! land/boundary mask, thickness (T-cell)
+         Tmask   ! land/boundary mask, thickness (T-cell)
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out) :: &
-         Tmass       ! total mass of ice and snow (kg/m^2)
+         Tmass    ! total mass of ice and snow (kg/m^2)
 
       logical (kind=log_kind), dimension (nx_block,ny_block), intent(out) :: &
-         iceTmask    ! ice extent mask (T-cell)
+         iceTmask ! ice extent mask (T-cell)
 
       ! local variables
 
@@ -901,11 +901,11 @@
          i, j, ij
 
       real (kind=dbl_kind) :: &
-         uold, vold        , & ! old-time uvel, vvel
-         vrel              , & ! relative ice-ocean velocity
-         cca,ccb,ab2,cc1,cc2,& ! intermediate variables
-         taux, tauy        , & ! part of ocean stress term
-         Cb                , & ! complete seabed (basal) stress coeff
+         uold, vold         , & ! old-time uvel, vvel
+         vrel               , & ! relative ice-ocean velocity
+         cca,ccb,ab2,cc1,cc2, & ! intermediate variables
+         taux, tauy         , & ! part of ocean stress term
+         Cb                 , & ! complete seabed (basal) stress coeff
          rhow                  !
 
       character(len=*), parameter :: subname = '(stepu)'
@@ -1105,21 +1105,21 @@
          indxj       ! compressed index in j-direction
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
-         Tb,       & ! seabed stress factor (N/m^2)
-         uvel_init,& ! x-component of velocity (m/s), beginning of timestep
-         aiE     , & ! ice fraction on E-grid
-         waterx  , & ! for ocean stress calculation, x (m/s)
-         forcex  , & ! work array: combined atm stress and ocn tilt, x
-         massdti , & ! mass of e-cell/dt (kg/m^2 s)
-         uocn    , & ! ocean current, x-direction (m/s)
-         vocn    , & ! ocean current, y-direction (m/s)
-         fm      , & ! Coriolis param. * mass in e-cell (kg/s)
-         strintx , & ! divergence of internal ice stress, x (N/m^2)
-         Cw      , & ! ocean-ice neutral drag coefficient
-         vvel        ! y-component of velocity (m/s) interpolated to E location
+         Tb       , & ! seabed stress factor (N/m^2)
+         uvel_init, & ! x-component of velocity (m/s), beginning of timestep
+         aiE      , & ! ice fraction on E-grid
+         waterx   , & ! for ocean stress calculation, x (m/s)
+         forcex   , & ! work array: combined atm stress and ocn tilt, x
+         massdti  , & ! mass of e-cell/dt (kg/m^2 s)
+         uocn     , & ! ocean current, x-direction (m/s)
+         vocn     , & ! ocean current, y-direction (m/s)
+         fm       , & ! Coriolis param. * mass in e-cell (kg/s)
+         strintx  , & ! divergence of internal ice stress, x (N/m^2)
+         Cw       , & ! ocean-ice neutral drag coefficient
+         vvel         ! y-component of velocity (m/s) interpolated to E location
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout) :: &
-         uvel    , & ! x-component of velocity (m/s)
+         uvel     , & ! x-component of velocity (m/s)
          taubx       ! seabed stress, x-direction (N/m^2)
 
       ! local variables
@@ -1200,26 +1200,26 @@
          icell                 ! total count when ice[en]mask is true
 
       integer (kind=int_kind), dimension (nx_block*ny_block), intent(in) :: &
-         indxi   , & ! compressed index in i-direction
-         indxj       ! compressed index in j-direction
+         indxi    , & ! compressed index in i-direction
+         indxj        ! compressed index in j-direction
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
-         Tb,       & ! seabed stress factor (N/m^2)
-         vvel_init,& ! y-component of velocity (m/s), beginning of timestep
-         aiN     , & ! ice fraction on N-grid
-         watery  , & ! for ocean stress calculation, y (m/s)
-         forcey  , & ! work array: combined atm stress and ocn tilt, y
-         massdti , & ! mass of n-cell/dt (kg/m^2 s)
-         uocn    , & ! ocean current, x-direction (m/s)
-         vocn    , & ! ocean current, y-direction (m/s)
-         fm      , & ! Coriolis param. * mass in n-cell (kg/s)
-         strinty , & ! divergence of internal ice stress, y (N/m^2)
-         Cw      , & ! ocean-ice neutral drag coefficient
-         uvel        ! x-component of velocity (m/s) interpolated to N location
+         Tb       , & ! seabed stress factor (N/m^2)
+         vvel_init, & ! y-component of velocity (m/s), beginning of timestep
+         aiN      , & ! ice fraction on N-grid
+         watery   , & ! for ocean stress calculation, y (m/s)
+         forcey   , & ! work array: combined atm stress and ocn tilt, y
+         massdti  , & ! mass of n-cell/dt (kg/m^2 s)
+         uocn     , & ! ocean current, x-direction (m/s)
+         vocn     , & ! ocean current, y-direction (m/s)
+         fm       , & ! Coriolis param. * mass in n-cell (kg/s)
+         strinty  , & ! divergence of internal ice stress, y (N/m^2)
+         Cw       , & ! ocean-ice neutral drag coefficient
+         uvel         ! x-component of velocity (m/s) interpolated to N location
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout) :: &
-         vvel    , & ! y-component of velocity (m/s)
-         tauby       ! seabed stress, y-direction (N/m^2)
+         vvel     , & ! y-component of velocity (m/s)
+         tauby        ! seabed stress, y-direction (N/m^2)
 
       ! local variables
 
@@ -1298,19 +1298,19 @@
          icellU                ! total count when iceUmask is true
 
       integer (kind=int_kind), dimension (nx_block*ny_block), intent(in) :: &
-         indxUi  , & ! compressed index in i-direction
-         indxUj      ! compressed index in j-direction
+         indxUi , & ! compressed index in i-direction
+         indxUj     ! compressed index in j-direction
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
-         uvel    , & ! x-component of velocity (m/s)
-         vvel    , & ! y-component of velocity (m/s)
-         uocn    , & ! ocean current, x-direction (m/s)
-         vocn    , & ! ocean current, y-direction (m/s)
-         aiX     , & ! ice fraction on X-grid
+         uvel   , & ! x-component of velocity (m/s)
+         vvel   , & ! y-component of velocity (m/s)
+         uocn   , & ! ocean current, x-direction (m/s)
+         vocn   , & ! ocean current, y-direction (m/s)
+         aiX    , & ! ice fraction on X-grid
          fm          ! Coriolis param. * mass in U-cell (kg/s)
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout) :: &
-         strocnx , & ! ice-ocean stress, x-direction
+         strocnx, & ! ice-ocean stress, x-direction
          strocny     ! ice-ocean stress, y-direction
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) ::    &
@@ -1322,8 +1322,7 @@
          i, j, ij
 
       real (kind=dbl_kind) ::    &
-         vrel    , & !
-         rhow        !
+         vrel, rhow
 
       character(len=*), parameter :: subname = '(dyn_finish)'
 
@@ -1488,33 +1487,33 @@
            icellT, icellU         ! no. of cells where ice[tu]mask = 1
 
       integer (kind=int_kind), dimension (nx_block*ny_block), intent(in) :: &
-           indxTi  , & ! compressed index in i-direction
-           indxTj  , & ! compressed index in j-direction
-           indxUi  , & ! compressed index in i-direction
-           indxUj      ! compressed index in j-direction
+           indxTi, & ! compressed index in i-direction
+           indxTj, & ! compressed index in j-direction
+           indxUi, & ! compressed index in i-direction
+           indxUj    ! compressed index in j-direction
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
-           hwater      ! water depth at tracer location (m)
+           hwater    ! water depth at tracer location (m)
 
       real (kind=dbl_kind), dimension (nx_block,ny_block,ncat), intent(in) :: &
-           aicen,    & ! partial concentration for last thickness category in ITD
-           vicen       ! partial volume for last thickness category in ITD (m)
+           aicen , & ! partial concentration for last thickness category in ITD
+           vicen     ! partial volume for last thickness category in ITD (m)
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout) :: &
-           TbU         ! seabed stress factor at U location (N/m^2)
+           TbU       ! seabed stress factor at U location (N/m^2)
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(inout), optional :: &
-           TbE,      & ! seabed stress factor at E location (N/m^2)
-           TbN         ! seabed stress factor at N location (N/m^2)
+           TbE   , & ! seabed stress factor at E location (N/m^2)
+           TbN       ! seabed stress factor at N location (N/m^2)
 
       integer (kind=int_kind), intent(in), optional :: &
            icellE, icellN ! no. of cells where ice[en]mask = 1
 
       integer (kind=int_kind), dimension (nx_block*ny_block), intent(in), optional :: &
-           indxEi  , & ! compressed index in i-direction
-           indxEj  , & ! compressed index in j-direction
-           indxNi  , & ! compressed index in i-direction
-           indxNj      ! compressed index in j-direction
+           indxEi, & ! compressed index in i-direction
+           indxEj, & ! compressed index in j-direction
+           indxNi, & ! compressed index in i-direction
+           indxNj    ! compressed index in j-direction
 
 ! local variables
 
@@ -1695,10 +1694,10 @@
          nx_block, ny_block  ! block dimensions
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
-         stressp   , & ! sigma11 + sigma22
-         stressm   , & ! sigma11 - sigma22
-         stress12  , & ! sigma12
-         strength      ! for normalization of sig1 and sig2
+         stressp , & ! sigma11 + sigma22
+         stressm , & ! sigma11 - sigma22
+         stress12, & ! sigma12
+         strength    ! for normalization of sig1 and sig2
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(out):: &
          sig1    , & ! normalized principal stress component
@@ -1727,10 +1726,10 @@
             sigP(i,j) = -p5*stressp(i,j)
 
             ! normalized principal stresses
-            sig1(i,j) = (p5*(stressp(i,j) &
+            sig1(i,j) = (p5*(stressp(i,j)                           &
                       + sqrt(stressm(i,j)**2+c4*stress12(i,j)**2))) &
                       / strength(i,j)
-            sig2(i,j) = (p5*(stressp(i,j) &
+            sig2(i,j) = (p5*(stressp(i,j)                           &
                       - sqrt(stressm(i,j)**2+c4*stress12(i,j)**2))) &
                       / strength(i,j)
          else
@@ -1758,17 +1757,17 @@
 ! Delta and Deltapp are called Delta_FG and Delta_G 
 ! in Lemieux et al. paper. 
 
-      subroutine deformations (nx_block,   ny_block,   &
-                               icellT,                 &
-                               indxTi,     indxTj,     &
-                               uvel,       vvel,       &
-                               dxT,        dyT,        &
-                               dxU,        dyU,        &
-                               cxp,        cyp,        &
-                               cxm,        cym,        &
-                               tarear,     vort,       &
-                               shear,      divu,       &
-                               rdg_conv,   rdg_shear )
+      subroutine deformations (nx_block, ny_block, &
+                               icellT  ,           &
+                               indxTi  , indxTj,   &
+                               uvel    , vvel,     &
+                               dxT     , dyT,      &
+                               dxU     , dyU,      &
+                               cxp     , cyp,      &
+                               cxm     , cym,      &
+                               tarear  , vort,     &
+                               shear   , divu,     &
+                               rdg_conv, rdg_shear )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block, & ! block dimensions
@@ -1803,7 +1802,7 @@
       integer (kind=int_kind) :: &
          i, j, ij
 
-      real (kind=dbl_kind) :: &                       ! at each corner :
+      real (kind=dbl_kind) ::                       & ! at each corner :
         divune, divunw, divuse, divusw            , & ! divergence
         tensionne, tensionnw, tensionse, tensionsw, & ! tension
         shearne, shearnw, shearse, shearsw        , & ! shearing
@@ -1825,32 +1824,32 @@
          ! strain rates
          ! NOTE these are actually strain rates * area  (m^2/s)
          !-----------------------------------------------------------------
-         call strain_rates (nx_block,   ny_block,   &
-                            i,          j,          &
-                            uvel,       vvel,       &
-                            dxT,        dyT,        &
-                            cxp,        cyp,        &
-                            cxm,        cym,        &
-                            divune,     divunw,     &
-                            divuse,     divusw,     &
-                            tensionne,  tensionnw,  &
-                            tensionse,  tensionsw,  &
-                            shearne,    shearnw,    &
-                            shearse,    shearsw,    &
-                            Deltane,    Deltanw,    &
-                            Deltase,    Deltasw     )
+         call strain_rates (nx_block , ny_block , &
+                            i        , j        , &
+                            uvel     , vvel     , &
+                            dxT      , dyT      , &
+                            cxp      , cyp      , &
+                            cxm      , cym      , &
+                            divune   , divunw   , &
+                            divuse   , divusw   , &
+                            tensionne, tensionnw, &
+                            tensionse, tensionsw, &
+                            shearne  , shearnw  , &
+                            shearse  , shearsw  , &
+                            Deltane  , Deltanw  , &
+                            Deltase  , Deltasw   )
 
          !-----------------------------------------------------------------
          ! Deltapp is also required for mechanical redistribution
          !-----------------------------------------------------------------
-         call strain_rates_Deltapp (nx_block,     ny_block,     &
-                                       i,            j,         &
-                                       uvel,         vvel,      &
-                                       dxT,          dyT,       &
-                                       cxp,          cyp,       &
-                                       cxm,          cym,       &
-                                       Deltappne,    Deltappnw, &
-                                       Deltappse,    Deltappsw  )
+         call strain_rates_Deltapp (nx_block    , ny_block , &
+                                       i        , j        , &
+                                       uvel     , vvel     , &
+                                       dxT      , dyT      , &
+                                       cxp      , cyp      , &
+                                       cxm      , cym      , &
+                                       Deltappne, Deltappnw, &
+                                       Deltappse, Deltappsw  )
 
          !-----------------------------------------------------------------
          ! deformations for mechanical redistribution
@@ -1868,15 +1867,15 @@
 
          ! diagnostic only
          ! shear = sqrt(tension**2 + shearing**2)
-         shear(i,j) = p25*tarear(i,j)*sqrt( &
+         shear(i,j) = p25*tarear(i,j)*sqrt(                                &
                       (tensionne + tensionnw + tensionse + tensionsw)**2 + &
                       (shearne   + shearnw   + shearse   + shearsw  )**2)
 
          ! vorticity
-         dvdxn = dyU(i,j)*vvel(i,j) - dyU(i-1,j)*vvel(i-1,j)
-         dvdxs = dyU(i,j-1)*vvel(i,j-1) - dyU(i-1,j-1)*vvel(i-1,j-1)
-         dudye = dxU(i,j)*uvel(i,j) - dxU(i,j-1)*uvel(i,j-1)
-         dudyw = dxU(i-1,j)*uvel(i-1,j) - dxU(i-1,j-1)*uvel(i-1,j-1)
+         dvdxn     = dyU(i,j)*vvel(i,j) - dyU(i-1,j)*vvel(i-1,j)
+         dvdxs     = dyU(i,j-1)*vvel(i,j-1) - dyU(i-1,j-1)*vvel(i-1,j-1)
+         dudye     = dxU(i,j)*uvel(i,j) - dxU(i,j-1)*uvel(i,j-1)
+         dudyw     = dxU(i-1,j)*uvel(i-1,j) - dxU(i-1,j-1)*uvel(i-1,j-1)
          vort(i,j) = p5*tarear(i,j)*(dvdxn + dvdxs - dudye - dudyw)
 
       enddo                     ! ij
@@ -1889,16 +1888,16 @@
 ! author: JF Lemieux, ECCC
 ! Nov 2021
 
-      subroutine deformationsCD_T (nx_block,   ny_block,   &
-                                   icellT,                 &
-                                   indxTi,     indxTj,     &
-                                   uvelE,      vvelE,      &
-                                   uvelN,      vvelN,      &
-                                   dxN,        dyE,        &
-                                   dxT,        dyT,        &
-                                   tarear,     vort,       &
-                                   shear,      divu,       &
-                                   rdg_conv,   rdg_shear )
+      subroutine deformationsCD_T (nx_block, ny_block, &
+                                   icellT  ,           &
+                                   indxTi  , indxTj  , &
+                                   uvelE   , vvelE   , &
+                                   uvelN   , vvelN   , &
+                                   dxN     , dyE     , &
+                                   dxT     , dyT     , &
+                                   tarear  , vort    , &
+                                   shear   , divu    , &
+                                   rdg_conv, rdg_shear )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block, & ! block dimensions
@@ -1932,9 +1931,9 @@
          i, j, ij
 
       real (kind=dbl_kind), dimension (nx_block,ny_block) :: &
-        divT      , & ! divergence at T point
-        tensionT  , & ! tension at T point
-        shearT    , & ! shear at T point
+        divT    , & ! divergence at T point
+        tensionT, & ! tension at T point
+        shearT  , & ! shear at T point
         DeltaT        ! delt at T point
 
       real (kind=dbl_kind) :: &
@@ -1964,8 +1963,8 @@
          !-----------------------------------------------------------------
          ! deformations for mechanical redistribution
          !-----------------------------------------------------------------
-         divu(i,j) = divT(i,j) * tarear(i,j)
-         tmp = Deltat(i,j) * tarear(i,j)
+         divu(i,j)      = divT(i,j) * tarear(i,j)
+         tmp            = Deltat(i,j) * tarear(i,j)
          rdg_conv(i,j)  = -min(divu(i,j),c0)
          rdg_shear(i,j) = p5*(tmp-abs(divu(i,j)))
 
@@ -1995,17 +1994,17 @@
 ! DeltaT and DeltappT are called Delta_FG and Delta_G 
 ! in Lemieux et al. paper. 
 
-    subroutine deformationsC_T (nx_block,   ny_block,   &
-                                icellT,                 &
-                                indxTi,     indxTj,     &
-                                uvelE,      vvelE,      &
-                                uvelN,      vvelN,      &
-                                dxN,        dyE,        &
-                                dxT,        dyT,        &
-                                tarear,     uarea,      &
-                                shearU,     vort,       &
-                                shear,      divu,       &
-                                rdg_conv,   rdg_shear )
+    subroutine deformationsC_T (nx_block, ny_block, &
+                                icellT  ,           &
+                                indxTi  , indxTj  , &
+                                uvelE   , vvelE   , &
+                                uvelN   , vvelN   , &
+                                dxN     , dyE     , &
+                                dxT     , dyT     , &
+                                tarear  , uarea   , &
+                                shearU  , vort    , &
+                                shear   , divu    , &
+                                rdg_conv, rdg_shear )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block, & ! block dimensions
@@ -2110,20 +2109,20 @@
 !
 ! 2019: subroutine created by Philippe Blain, ECCC
 
-      subroutine strain_rates (nx_block,   ny_block,   &
-                               i,          j,          &
-                               uvel,       vvel,       &
-                               dxT,        dyT,        &
-                               cxp,        cyp,        &
-                               cxm,        cym,        &
-                               divune,     divunw,     &
-                               divuse,     divusw,     &
-                               tensionne,  tensionnw,  &
-                               tensionse,  tensionsw,  &
-                               shearne,    shearnw,    &
-                               shearse,    shearsw,    &
-                               Deltane,    Deltanw,    &
-                               Deltase,    Deltasw     )
+      subroutine strain_rates (nx_block , ny_block , &
+                               i        , j        , &
+                               uvel     , vvel     , &
+                               dxT      , dyT      , &
+                               cxp      , cyp      , &
+                               cxm      , cym      , &
+                               divune   , divunw   , &
+                               divuse   , divusw   , &
+                               tensionne, tensionnw, &
+                               tensionse, tensionsw, &
+                               shearne  , shearnw  , &
+                               shearse  , shearsw  , &
+                               Deltane  , Deltanw  , &
+                               Deltase  , Deltasw    )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block    ! block dimensions
@@ -2132,16 +2131,16 @@
          i, j                  ! indices
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
-         uvel     , & ! x-component of velocity (m/s)
-         vvel     , & ! y-component of velocity (m/s)
-         dxT      , & ! width of T-cell through the middle (m)
-         dyT      , & ! height of T-cell through the middle (m)
-         cyp      , & ! 1.5*HTE - 0.5*HTW
-         cxp      , & ! 1.5*HTN - 0.5*HTS
-         cym      , & ! 0.5*HTE - 1.5*HTW
-         cxm          ! 0.5*HTN - 1.5*HTS
+         uvel , & ! x-component of velocity (m/s)
+         vvel , & ! y-component of velocity (m/s)
+         dxT  , & ! width of T-cell through the middle (m)
+         dyT  , & ! height of T-cell through the middle (m)
+         cyp  , & ! 1.5*HTE - 0.5*HTW
+         cxp  , & ! 1.5*HTN - 0.5*HTS
+         cym  , & ! 0.5*HTE - 1.5*HTW
+         cxm      ! 0.5*HTN - 1.5*HTS
 
-      real (kind=dbl_kind), intent(out):: &           ! at each corner :
+      real (kind=dbl_kind), intent(out)::           & ! at each corner :
         divune, divunw, divuse, divusw            , & ! divergence
         tensionne, tensionnw, tensionse, tensionsw, & ! tension
         shearne, shearnw, shearse, shearsw        , & ! shearing
@@ -2155,13 +2154,13 @@
       !-----------------------------------------------------------------
 
       ! divergence  =  e_11 + e_22
-      divune    = cyp(i,j)*uvel(i  ,j  ) - dyT(i,j)*uvel(i-1,j  ) &
+      divune    = cyp(i,j)*uvel(i  ,j  ) - dyT(i,j)*uvel(i-1,j  )  &
                 + cxp(i,j)*vvel(i  ,j  ) - dxT(i,j)*vvel(i  ,j-1)
-      divunw    = cym(i,j)*uvel(i-1,j  ) + dyT(i,j)*uvel(i  ,j  ) &
+      divunw    = cym(i,j)*uvel(i-1,j  ) + dyT(i,j)*uvel(i  ,j  )  &
                 + cxp(i,j)*vvel(i-1,j  ) - dxT(i,j)*vvel(i-1,j-1)
-      divusw    = cym(i,j)*uvel(i-1,j-1) + dyT(i,j)*uvel(i  ,j-1) &
+      divusw    = cym(i,j)*uvel(i-1,j-1) + dyT(i,j)*uvel(i  ,j-1)  &
                 + cxm(i,j)*vvel(i-1,j-1) + dxT(i,j)*vvel(i-1,j  )
-      divuse    = cyp(i,j)*uvel(i  ,j-1) - dyT(i,j)*uvel(i-1,j-1) &
+      divuse    = cyp(i,j)*uvel(i  ,j-1) - dyT(i,j)*uvel(i-1,j-1)  &
                 + cxm(i,j)*vvel(i  ,j-1) + dxT(i,j)*vvel(i  ,j  )
 
       ! tension strain rate  =  e_11 - e_22
@@ -2175,13 +2174,13 @@
                 +  cxp(i,j)*vvel(i  ,j-1) - dxT(i,j)*vvel(i  ,j  )
 
       ! shearing strain rate  =  2*e_12
-      shearne = -cym(i,j)*vvel(i  ,j  ) - dyT(i,j)*vvel(i-1,j  ) &
+      shearne = -cym(i,j)*vvel(i  ,j  ) - dyT(i,j)*vvel(i-1,j  )   &
               -  cxm(i,j)*uvel(i  ,j  ) - dxT(i,j)*uvel(i  ,j-1)
-      shearnw = -cyp(i,j)*vvel(i-1,j  ) + dyT(i,j)*vvel(i  ,j  ) &
+      shearnw = -cyp(i,j)*vvel(i-1,j  ) + dyT(i,j)*vvel(i  ,j  )   &
               -  cxm(i,j)*uvel(i-1,j  ) - dxT(i,j)*uvel(i-1,j-1)
-      shearsw = -cyp(i,j)*vvel(i-1,j-1) + dyT(i,j)*vvel(i  ,j-1) &
+      shearsw = -cyp(i,j)*vvel(i-1,j-1) + dyT(i,j)*vvel(i  ,j-1)   &
               -  cxp(i,j)*uvel(i-1,j-1) + dxT(i,j)*uvel(i-1,j  )
-      shearse = -cym(i,j)*vvel(i  ,j-1) - dyT(i,j)*vvel(i-1,j-1) &
+      shearse = -cym(i,j)*vvel(i  ,j-1) - dyT(i,j)*vvel(i-1,j-1)   &
               -  cxp(i,j)*uvel(i  ,j-1) + dxT(i,j)*uvel(i  ,j  )
 
       ! Delta (in the denominator of zeta, eta)
@@ -2204,14 +2203,14 @@
 ! 
 ! Deltapp is called Delta_G in Lemieux et al. paper.
 
-      subroutine strain_rates_Deltapp (nx_block,     ny_block,     &
-                                       i,            j,            &
-                                       uvel,         vvel,         &
-                                       dxT,          dyT,          &
-                                       cxp,          cyp,          &
-                                       cxm,          cym,          &
-                                       Deltappne,    Deltappnw,    &
-                                       Deltappse,    Deltappsw  )
+      subroutine strain_rates_Deltapp (nx_block , ny_block , &
+                                       i        , j        , &
+                                       uvel     , vvel     , &
+                                       dxT      , dyT      , &
+                                       cxp      , cyp      , &
+                                       cxm      , cym      , &
+                                       Deltappne, Deltappnw, &
+                                       Deltappse, Deltappsw  )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block    ! block dimensions
@@ -2220,14 +2219,14 @@
          i, j                  ! indices
 
       real (kind=dbl_kind), dimension (nx_block,ny_block), intent(in) :: &
-         uvel     , & ! x-component of velocity (m/s)
-         vvel     , & ! y-component of velocity (m/s)
-         dxT      , & ! width of T-cell through the middle (m)
-         dyT      , & ! height of T-cell through the middle (m)
-         cyp      , & ! 1.5*HTE - 0.5*HTW
-         cxp      , & ! 1.5*HTN - 0.5*HTS
-         cym      , & ! 0.5*HTE - 1.5*HTW
-         cxm          ! 0.5*HTN - 1.5*HTS
+         uvel, & ! x-component of velocity (m/s)
+         vvel, & ! y-component of velocity (m/s)
+         dxT , & ! width of T-cell through the middle (m)
+         dyT , & ! height of T-cell through the middle (m)
+         cyp , & ! 1.5*HTE - 0.5*HTW
+         cxp , & ! 1.5*HTN - 0.5*HTS
+         cym , & ! 0.5*HTE - 1.5*HTW
+         cxm     ! 0.5*HTN - 1.5*HTS
 
       real (kind=dbl_kind), intent(out):: &                    ! at each corner:
         Deltappne, Deltappnw, Deltappse, Deltappsw ! Deltapp
@@ -2236,7 +2235,7 @@
 
       ! local variables
       
-      real (kind=dbl_kind) :: &                       ! at each corner :
+      real (kind=dbl_kind) ::                       & ! at each corner :
         divune, divunw, divuse, divusw            , & ! divergence
         tensionne, tensionnw, tensionse, tensionsw, & ! tension
         shearne, shearnw, shearse, shearsw            ! shearing      
@@ -2247,13 +2246,13 @@
       !-----------------------------------------------------------------
 
       ! divergence  =  e_11 + e_22
-      divune    = cyp(i,j)*uvel(i  ,j  ) - dyT(i,j)*uvel(i-1,j  ) &
+      divune    = cyp(i,j)*uvel(i  ,j  ) - dyT(i,j)*uvel(i-1,j  )  &
                 + cxp(i,j)*vvel(i  ,j  ) - dxT(i,j)*vvel(i  ,j-1)
-      divunw    = cym(i,j)*uvel(i-1,j  ) + dyT(i,j)*uvel(i  ,j  ) &
+      divunw    = cym(i,j)*uvel(i-1,j  ) + dyT(i,j)*uvel(i  ,j  )  &
                 + cxp(i,j)*vvel(i-1,j  ) - dxT(i,j)*vvel(i-1,j-1)
-      divusw    = cym(i,j)*uvel(i-1,j-1) + dyT(i,j)*uvel(i  ,j-1) &
+      divusw    = cym(i,j)*uvel(i-1,j-1) + dyT(i,j)*uvel(i  ,j-1)  &
                 + cxm(i,j)*vvel(i-1,j-1) + dxT(i,j)*vvel(i-1,j  )
-      divuse    = cyp(i,j)*uvel(i  ,j-1) - dyT(i,j)*uvel(i-1,j-1) &
+      divuse    = cyp(i,j)*uvel(i  ,j-1) - dyT(i,j)*uvel(i-1,j-1)  &
                 + cxm(i,j)*vvel(i  ,j-1) + dxT(i,j)*vvel(i  ,j  )
 
       ! tension strain rate  =  e_11 - e_22
@@ -2267,13 +2266,13 @@
                 +  cxp(i,j)*vvel(i  ,j-1) - dxT(i,j)*vvel(i  ,j  )
 
       ! shearing strain rate  =  2*e_12
-      shearne = -cym(i,j)*vvel(i  ,j  ) - dyT(i,j)*vvel(i-1,j  ) &
+      shearne = -cym(i,j)*vvel(i  ,j  ) - dyT(i,j)*vvel(i-1,j  )   &
               -  cxm(i,j)*uvel(i  ,j  ) - dxT(i,j)*uvel(i  ,j-1)
-      shearnw = -cyp(i,j)*vvel(i-1,j  ) + dyT(i,j)*vvel(i  ,j  ) &
+      shearnw = -cyp(i,j)*vvel(i-1,j  ) + dyT(i,j)*vvel(i  ,j  )   &
               -  cxm(i,j)*uvel(i-1,j  ) - dxT(i,j)*uvel(i-1,j-1)
-      shearsw = -cyp(i,j)*vvel(i-1,j-1) + dyT(i,j)*vvel(i  ,j-1) &
+      shearsw = -cyp(i,j)*vvel(i-1,j-1) + dyT(i,j)*vvel(i  ,j-1)   &
               -  cxp(i,j)*uvel(i-1,j-1) + dxT(i,j)*uvel(i-1,j  )
-      shearse = -cym(i,j)*vvel(i  ,j-1) - dyT(i,j)*vvel(i-1,j-1) &
+      shearse = -cym(i,j)*vvel(i  ,j-1) - dyT(i,j)*vvel(i-1,j-1)   &
               -  cxp(i,j)*uvel(i  ,j-1) + dxT(i,j)*uvel(i  ,j  )
 
       ! Deltapp
@@ -2290,15 +2289,15 @@
 ! author: JF Lemieux, ECCC
 ! Nov 2021
 
-      subroutine strain_rates_Tdtsd (nx_block,   ny_block, &
-                                     icellT,               &
-                                     indxTi,     indxTj,   &
-                                     uvelE,      vvelE,    &
-                                     uvelN,      vvelN,    &
-                                     dxN,        dyE,      &
-                                     dxT,        dyT,      &
-                                     divT,       tensionT, &
-                                     shearT,     DeltaT    )
+      subroutine strain_rates_Tdtsd (nx_block, ny_block, &
+                                     icellT  ,           &
+                                     indxTi  , indxTj  , &
+                                     uvelE   , vvelE   , &
+                                     uvelN   , vvelN   , &
+                                     dxN     , dyE     , &
+                                     dxT     , dyT     , &
+                                     divT    , tensionT, &
+                                     shearT  , DeltaT    )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block, &  ! block dimensions
@@ -2337,14 +2336,14 @@
       !-----------------------------------------------------------------
 
       ! compute divT, tensionT
-      call strain_rates_Tdt (nx_block,   ny_block, &
-                             icellT,               &
-                             indxTi,     indxTj,   &
-                             uvelE,      vvelE,    &
-                             uvelN,      vvelN,    &
-                             dxN,        dyE,      &
-                             dxT,        dyT,      &
-                             divT,       tensionT  )
+      call strain_rates_Tdt (nx_block, ny_block, &
+                             icellT  ,           &
+                             indxTi  , indxTj  , &
+                             uvelE   , vvelE   , &
+                             uvelN   , vvelN   , &
+                             dxN     , dyE     , &
+                             dxT     , dyT     , &
+                             divT    , tensionT  )
 
       shearT  (:,:) = c0
       deltaT  (:,:) = c0
@@ -2370,14 +2369,14 @@
 ! author: JF Lemieux, ECCC
 ! Nov 2021
 
-      subroutine strain_rates_Tdt (nx_block,   ny_block, &
-                                   icellT,               &
-                                   indxTi,     indxTj,   &
-                                   uvelE,      vvelE,    &
-                                   uvelN,      vvelN,    &
-                                   dxN,        dyE,      &
-                                   dxT,        dyT,      &
-                                   divT,       tensionT  )
+      subroutine strain_rates_Tdt (nx_block, ny_block, &
+                                   icellT  ,           &
+                                   indxTi  , indxTj  , &
+                                   uvelE   , vvelE   , &
+                                   uvelN   , vvelN   , &
+                                   dxN     , dyE     , &
+                                   dxT     , dyT     , &
+                                   divT    , tensionT  )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block, &  ! block dimensions
@@ -2438,19 +2437,19 @@
 ! author: JF Lemieux, ECCC
 ! Nov 2021
 
-      subroutine strain_rates_U (nx_block,   ny_block,  &
-                                 icellU,                &
-                                 indxUi,     indxUj,    &
-                                 uvelE,      vvelE,     &
-                                 uvelN,      vvelN,     &
-                                 uvelU,      vvelU,     &
-                                 dxE,        dyN,       &
-                                 dxU,        dyU,       &
-                                 ratiodxN,   ratiodxNr, &
-                                 ratiodyE,   ratiodyEr, &
-                                 epm,        npm,       &
-                                 divergU,    tensionU,  &
-                                 shearU,     DeltaU     )
+      subroutine strain_rates_U (nx_block, ny_block,  &
+                                 icellU  ,            &
+                                 indxUi  , indxUj,    &
+                                 uvelE   , vvelE,     &
+                                 uvelN   , vvelN,     &
+                                 uvelU   , vvelU,     &
+                                 dxE     , dyN,       &
+                                 dxU     , dyU,       &
+                                 ratiodxN, ratiodxNr, &
+                                 ratiodyE, ratiodyEr, &
+                                 epm     , npm,       &
+                                 divergU , tensionU,  &
+                                 shearU  , DeltaU     )
 
       integer (kind=int_kind), intent(in) :: &
          nx_block, ny_block, & ! block dimensions
@@ -2644,16 +2643,16 @@
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bound
 
       type (ice_halo), intent(in) ::         &
-         halo_info  , &  ! standard unmasked halo
-         halo_info_mask  ! masked halo
+         halo_info  , & ! standard unmasked halo
+         halo_info_mask ! masked halo
 
       integer (kind=int_kind), intent(in) :: &
-         field_loc  ,  & ! field loc
-         field_type      ! field_type
+         field_loc  , & ! field loc
+         field_type     ! field_type
 
       real (kind=dbl_kind), dimension (nx_block,ny_block,max_blocks), intent(inout) :: &
-         fld1        , & ! fields to halo
-         fld2            !
+         fld1       , & ! fields to halo
+         fld2
 
       ! local variables
 
@@ -2705,17 +2704,17 @@
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bound
 
       type (ice_halo), intent(in) :: &
-         halo_info  , &  ! standard unmasked halo
-         halo_info_mask  ! masked halo
+         halo_info     , & ! standard unmasked halo
+         halo_info_mask    ! masked halo
 
       integer (kind=int_kind), intent(in) :: &
-         field_loc  ,  & ! field loc
-         field_type      ! field_type
+         field_loc     , & ! field loc
+         field_type        ! field_type
 
       real (kind=dbl_kind), dimension (nx_block,ny_block,max_blocks), intent(inout) :: &
-         fld1        , & ! fields to halo
-         fld2        , & !
-         fld3            !
+         fld1          , & ! fields to halo
+         fld2          , &
+         fld3
 
       ! local variables
 
@@ -2771,18 +2770,18 @@
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bound
 
       type (ice_halo), intent(in) :: &
-         halo_info  , &  ! standard unmasked halo
-         halo_info_mask  ! masked halo
+         halo_info  , & ! standard unmasked halo
+         halo_info_mask ! masked halo
 
       integer (kind=int_kind), intent(in) :: &
-         field_loc,    & ! field loc
-         field_type      ! field_type
+         field_loc  , & ! field loc
+         field_type     ! field_type
 
       real (kind=dbl_kind), dimension (nx_block,ny_block,max_blocks), intent(inout) :: &
-         fld1        , & ! fields to halo
-         fld2        , & !
-         fld3        , & !
-         fld4            !
+         fld1       , & ! fields to halo
+         fld2       , &
+         fld3       , &
+         fld4
 
       ! local variables
 
@@ -2846,15 +2845,15 @@
          halo_info_mask  ! masked halo
 
       integer (kind=int_kind), intent(in) :: &
-         field_loc  ,  & ! field loc
-         field_type      ! field_type
+         field_loc  , & ! field loc
+         field_type     ! field_type
 
       real (kind=dbl_kind), dimension (nx_block,ny_block,max_blocks), intent(inout) :: &
-         fld1        , & ! fields to halo
-         fld2        , & !
-         fld3        , & !
-         fld4        , & !
-         fld5            !
+         fld1       , & ! fields to halo
+         fld2       , &
+         fld3       , &
+         fld4       , &
+         fld5
 
       ! local variables
 
@@ -2950,9 +2949,9 @@
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bundbound
 
       real (kind=dbl_kind), dimension (:,:,:), intent(in) ::    &
-         fld1    , & ! fields to stack
-         fld2    , & !
-         fld3        !
+         fld1, & ! fields to stack
+         fld2, &
+         fld3
 
       real (kind=dbl_kind), dimension (:,:,:,:), intent(out) :: &
          fldbundle   ! work array for boundary updates (i,j,n,iblk)
@@ -2985,10 +2984,10 @@
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bundbound
 
       real (kind=dbl_kind), dimension (:,:,:), intent(in) ::    &
-         fld1    , & ! fields to stack
-         fld2    , & !
-         fld3    , & !
-         fld4        !
+         fld1, & ! fields to stack
+         fld2, &
+         fld3, &
+         fld4
 
       real (kind=dbl_kind), dimension (:,:,:,:), intent(out) :: &
          fldbundle   ! work array for boundary updates (i,j,n,iblk)
@@ -3022,11 +3021,11 @@
       use ice_timers, only: ice_timer_start, ice_timer_stop, timer_bundbound
 
       real (kind=dbl_kind), dimension (:,:,:), intent(in) ::    &
-         fld1    , & ! fields to stack
-         fld2    , & !
-         fld3    , & !
-         fld4    , & !
-         fld5        !
+         fld1, & ! fields to stack
+         fld2, &
+         fld3, &
+         fld4, &
+         fld5
 
       real (kind=dbl_kind), dimension (:,:,:,:), intent(out) :: &
          fldbundle   ! work array for boundary updates (i,j,n,iblk)
@@ -3064,8 +3063,8 @@
          fldbundle   ! work array for boundary updates (i,j,n,iblk)
 
       real (kind=dbl_kind), dimension (:,:,:), intent(out) :: &
-         fld1    , & ! fields to unstack
-         fld2        !
+         fld1, & ! fields to unstack
+         fld2
 
       ! local variables
 
@@ -3097,9 +3096,9 @@
          fldbundle   ! work array for boundary updates (i,j,n,iblk)
 
       real (kind=dbl_kind), dimension (:,:,:), intent(out) :: &
-         fld1    , & ! fields to unstack
-         fld2    , & !
-         fld3        !
+         fld1, & ! fields to unstack
+         fld2, &
+         fld3
 
       ! local variables
 
@@ -3169,11 +3168,11 @@
          fldbundle   ! work array for boundary updates (i,j,n,iblk)
 
       real (kind=dbl_kind), dimension (:,:,:), intent(out) :: &
-         fld1    , & ! fields to unstack
-         fld2    , & !
-         fld3    , & !
-         fld4    , & !
-         fld5        !
+         fld1, & ! fields to unstack
+         fld2, &
+         fld3, &
+         fld4, &
+         fld5
 
       ! local variables
 

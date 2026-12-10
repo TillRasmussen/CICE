@@ -68,9 +68,9 @@ module ice_dyn_core1d
   contains
 
   ! arguments ------------------------------------------------------------------
-  subroutine stress_1d (ee, ne, se, nSeg, segLo, segHi,                         &
+  subroutine stress_1d (ee, ne, se, nSeg, segLo, segHi,                  &
                         uvel, vvel, dxT, dyT, strength,                  &
-                        DminTarea, hte, htn, htem1, htnm1, dxhyA, dyhxA,               &
+                        DminTarea, hte, htn, htem1, htnm1, dxhyA, dyhxA, &
                         stressp_1,  stressp_2,  stressp_3,  stressp_4,   &
                         stressm_1,  stressm_2,  stressm_3,  stressm_4,   &
                         stress12_1, stress12_2, stress12_3, stress12_4,  &
@@ -149,9 +149,9 @@ module ice_dyn_core1d
 #ifdef _OPENMP_TARGET
     !$omp target teams distribute parallel do
 #else
-    !$omp parallel do schedule(static) collapse(1)            &
+    !$omp parallel do schedule(static) collapse(1)             &
     !$omp default(none)                                        &
-    !$omp private(is, n, divune, divunw, divuse, divusw         , &
+    !$omp private(is, n, divune, divunw, divuse, divusw      , &
     !$omp         tensionne, tensionnw, tensionse, tensionsw , &
     !$omp         shearne, shearnw, shearse, shearsw         , &
     !$omp         Deltane, Deltanw, Deltase, Deltasw         , &
@@ -171,16 +171,16 @@ module ice_dyn_core1d
     !$omp         tmp_vvel_ne, tmp_uvel_ne, tmp_uvel_se      , &
     !$omp         tmp_uvel_cc, tmp_vvel_cc, tmp_dxT, tmp_dyT , &
     !$omp         tmp_cxp, tmp_cyp, tmp_cxm, tmp_cym         , &
-    !$omp         tmp_strength, tmp_DminTarea                ,               &
-    !$omp         tmp_dxhy, tmp_dyhx)                                        &
-    !$omp  shared(uvel,vvel,dxT,dyT,htn,hte,htnm1,htem1      ,               &
-    !$omp         DminTarea, dxhyA, dyhxA, segLo, segHi, nSeg              , &
-    !$omp         str1,str2,str3,str4,str5,str6,str7,str8    ,               &
-    !$omp         stressp_1,stressp_2,stressp_3,stressp_4    ,               &
-    !$omp         stressm_1,stressm_2,stressm_3,stressm_4    ,               &
-    !$omp         stress12_1,stress12_2,stress12_3,stress12_4,               &
-    !$omp         arlx1i, denom1, e_factor                   ,               &
-    !$omp         epp2i, capping,                                            &
+    !$omp         tmp_strength, tmp_DminTarea                , &
+    !$omp         tmp_dxhy, tmp_dyhx)                          &
+    !$omp  shared(uvel,vvel,dxT,dyT,htn,hte,htnm1,htem1      , &
+    !$omp         DminTarea, dxhyA, dyhxA, segLo, segHi, nSeg, &
+    !$omp         str1,str2,str3,str4,str5,str6,str7,str8    , &
+    !$omp         stressp_1,stressp_2,stressp_3,stressp_4    , &
+    !$omp         stressm_1,stressm_2,stressm_3,stressm_4    , &
+    !$omp         stress12_1,stress12_2,stress12_3,stress12_4, &
+    !$omp         arlx1i, denom1, e_factor                   , &
+    !$omp         epp2i, capping,                              &
     !$omp         strength,ee,se,ne,revp)
 #endif
 
@@ -253,7 +253,7 @@ module ice_dyn_core1d
                      +  arlx1i*(zetax2ne*divune - rep_prsne)) * denom1
       stressp_2 (is) = (stressp_2 (is)*(c1-arlx1i*revp) &
                      +  arlx1i*(zetax2nw*divunw - rep_prsnw)) * denom1
-      stressp_3 (is) = (stressp_3 (is)*(c1-arlx1i*revp)&
+      stressp_3 (is) = (stressp_3 (is)*(c1-arlx1i*revp) &
                      +  arlx1i*(zetax2sw*divusw - rep_prssw)) * denom1
       stressp_4 (is) = (stressp_4 (is)*(c1-arlx1i*revp) &
                      +  arlx1i*(zetax2se*divuse - rep_prsse)) * denom1
@@ -335,7 +335,7 @@ module ice_dyn_core1d
                  +tmp_dxhy*(-csigpne + csigmne) + tmp_dyhx*csig12ne
 
       ! northwest (i+1,j)
-      str2(is) = strp_tmp + strm_tmp - str12we &
+      str2(is) = strp_tmp + strm_tmp - str12we  &
                  +tmp_dxhy*(-csigpnw + csigmnw) + tmp_dyhx*csig12nw
 
       strp_tmp  = p25*tmp_dyT*(p333*ssigps  + p166*ssigpn)
@@ -346,7 +346,7 @@ module ice_dyn_core1d
                  +tmp_dxhy*(-csigpse + csigmse) + tmp_dyhx*csig12se
 
       ! southwest (i+1,j+1)
-      str4(is) = strp_tmp + strm_tmp + str12we &
+      str4(is) = strp_tmp + strm_tmp + str12we  &
                  +tmp_dxhy*(-csigpsw + csigmsw) + tmp_dyhx*csig12sw
 
       !--------------------------------------------------------------------------
@@ -482,7 +482,8 @@ module ice_dyn_core1d
   ! Calculation of the surface stresses
   ! Integration of the momentum equation to find velocity (u,v)
   ! author: Elizabeth C. Hunke, LANL
-  subroutine stepu_1d (nSeg     , segLo, segHi   , &
+  subroutine stepu_1d (nSeg     , segLo    , &
+                       segHi    ,            &
                        Cw       , aiX      , &
                        uocn     , vocn     , &
                        waterx   , watery   , &
@@ -496,7 +497,7 @@ module ice_dyn_core1d
                        str5     , str6     , &
                        str7     , str8     , &
                        nw       , sw       , &
-                       sse      , &
+                       sse      ,            &
                        Tbu, Cb, rhow, rheofactU)
 
     use ice_kinds_mod
@@ -509,7 +510,7 @@ module ice_dyn_core1d
     ! Every slot inside a run is active, so there is no skip test here.
     integer(kind=int_kind), dimension(:), intent(in), contiguous :: segLo, segHi
     integer(kind=int_kind), intent(in), dimension(:), contiguous :: nw,sw,sse
-    real   (kind=dbl_kind), intent(in), dimension(:), contiguous ::              &
+    real   (kind=dbl_kind), intent(in), dimension(:), contiguous ::          &
        Tbu,      & ! coefficient for basal stress (N/m^2)
        uvel_init,& ! x-component of velocity (m/s), beginning of timestep
        vvel_init,& ! y-component of velocity (m/s), beginning of timestep
@@ -525,9 +526,9 @@ module ice_dyn_core1d
        rheofactU, uarear,   & ! 1/uarea
        Cw
 
-    real (kind=dbl_kind),dimension(:), intent(in),    contiguous ::              &
+    real (kind=dbl_kind),dimension(:), intent(in),    contiguous ::          &
        str1,str2,str3,str4,str5,str6,str7,str8
-    real (kind=dbl_kind),dimension(:), intent(inout), contiguous ::              &
+    real (kind=dbl_kind),dimension(:), intent(inout), contiguous ::          &
        uvel, vvel
     ! basal stress coefficient
     real (kind=dbl_kind),dimension(:), intent(out), contiguous :: Cb
@@ -556,15 +557,15 @@ module ice_dyn_core1d
     !$omp target teams distribute parallel do
 #else
     !$omp parallel do schedule(static)                                        &
-    !$omp default(none)                                                        &
-    !$omp private(is, n, tmp_str2_nw,tmp_str3_sse,tmp_str4_sw,                    &
-    !$omp         tmp_str6_sse,tmp_str7_nw,tmp_str8_sw,                        &
-    !$omp         vrel, uold, vold, taux, tauy, cca, ccb, ab2,                 &
-    !$omp         cc1, cc2,strintx, strinty)                                   &
-    !$omp shared(uvel,vvel,str1,str2,str3,str4,str5,str6,str7,str8,            &
-    !$omp        Cb,nw,sw,sse,Tbu,uvel_init,vvel_init,                         &
-    !$omp        aiX,waterx,watery,forcex,forcey,Umassdti,uocn,vocn,fm,uarear, &
-    !$omp        rheofactU,                                                    &
+    !$omp default(none)                                                       &
+    !$omp private(is, n, tmp_str2_nw,tmp_str3_sse,tmp_str4_sw,                &
+    !$omp         tmp_str6_sse,tmp_str7_nw,tmp_str8_sw,                       &
+    !$omp         vrel, uold, vold, taux, tauy, cca, ccb, ab2,                &
+    !$omp         cc1, cc2,strintx, strinty)                                  &
+    !$omp shared(uvel,vvel,str1,str2,str3,str4,str5,str6,str7,str8,           &
+    !$omp        Cb,nw,sw,sse,Tbu,uvel_init,vvel_init,                        &
+    !$omp        aiX,waterx,watery,forcex,forcey,Umassdti,uocn,vocn,fm,uarear,&
+    !$omp        rheofactU,                                                   &
     !$omp           Cw,nSeg,segLo,segHi,brlx, revp, rhow)
 #endif
     do iseg = 1, nSeg
@@ -587,12 +588,12 @@ module ice_dyn_core1d
 
       ab2 = cca**2 + ccb**2
 
-      tmp_str2_nw = str2(nw(is))
+      tmp_str2_nw  = str2(nw(is))
       tmp_str3_sse = str3(sse(is))
-      tmp_str4_sw = str4(sw(is))
+      tmp_str4_sw  = str4(sw(is))
       tmp_str6_sse = str6(sse(is))
-      tmp_str7_nw = str7(nw(is))
-      tmp_str8_sw = str8(sw(is))
+      tmp_str7_nw  = str7(nw(is))
+      tmp_str8_sw  = str8(sw(is))
 
       strintx = rheofactU(is)*uarear(is)*(str1(is)+tmp_str2_nw+tmp_str3_sse+tmp_str4_sw)
       strinty = rheofactU(is)*uarear(is)*(str5(is)+tmp_str6_sse+tmp_str7_nw+tmp_str8_sw)
@@ -617,13 +618,14 @@ module ice_dyn_core1d
 
   !=============================================================================
   ! calculates strintx and strinty if needed
-  subroutine calc_diag_1d (nSeg   , segLo, segHi , &
-                           uarear , &
-                           str1   , str2   , &
-                           str3   , str4   , &
-                           str5   , str6   , &
-                           str7   , str8   , &
-                           nw     , sw     , &
+  subroutine calc_diag_1d (nSeg   , segLo,     &
+                           segHi  ,            &
+                           uarear ,            &
+                           str1   , str2     , &
+                           str3   , str4     , &
+                           str5   , str6     , &
+                           str7   , str8     , &
+                           nw     , sw       , &
                            sse    , rheofactU, &
                            strintx, strinty)
 
@@ -652,9 +654,9 @@ module ice_dyn_core1d
 #ifdef _OPENMP_TARGET
     !$omp target teams distribute parallel do
 #else
-    !$omp parallel do schedule(static)                                   &
+    !$omp parallel do schedule(static)                                    &
     !$omp default(none)                                                   &
-    !$omp private(is, iseg, tmp_str2_nw,tmp_str3_sse,tmp_str4_sw,            &
+    !$omp private(is, iseg, tmp_str2_nw,tmp_str3_sse,tmp_str4_sw,         &
     !$omp         tmp_str6_sse,tmp_str7_nw,tmp_str8_sw)                   &
     !$omp shared(strintx,strinty,str1,str2,str3,str4,str5,str6,str7,str8, &
     !$omp        rheofactU,                                               &
@@ -664,12 +666,12 @@ module ice_dyn_core1d
     do iseg = 1, nSeg
     do is = segLo(iseg), segHi(iseg)
 
-      tmp_str2_nw = str2(nw(is))
+      tmp_str2_nw  = str2(nw (is))
       tmp_str3_sse = str3(sse(is))
-      tmp_str4_sw = str4(sw(is))
+      tmp_str4_sw  = str4(sw (is))
       tmp_str6_sse = str6(sse(is))
-      tmp_str7_nw = str7(nw(is))
-      tmp_str8_sw = str8(sw(is))
+      tmp_str7_nw  = str7(nw (is))
+      tmp_str8_sw  = str8(sw (is))
 
       ! divergence of the internal stress tensor
       strintx(is) = rheofactU(is)*uarear(is)*(str1(is)+tmp_str2_nw+tmp_str3_sse+tmp_str4_sw)

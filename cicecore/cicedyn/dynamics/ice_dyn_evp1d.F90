@@ -191,13 +191,13 @@ module ice_dyn_evp1d
       G_stressp_1 , G_stressp_2 , G_stressp_3 , G_stressp_4 ,  &
       G_stressm_1 , G_stressm_2 , G_stressm_3 , G_stressm_4 ,  &
       G_stress12_1, G_stress12_2, G_stress12_3, G_stress12_4,  &
-      G_strength,                                              &
+      G_strength  ,                                            &
       G_cdn_ocn   , G_aiu       , G_uocn      , G_vocn      ,  &
       G_waterxU   , G_wateryU   , G_forcexU   , G_forceyU   ,  &
       G_umassdti  , G_fmU       , G_strintxU  , G_strintyU  ,  &
-      G_Tbu       , G_uvel     , G_vvel       , G_taubxU    ,  &
+      G_Tbu       , G_uvel      , G_vvel      , G_taubxU    ,  &
       G_taubyU                  ! G_taubxU and G_taubyU are post processed from Cb
-    logical(kind=log_kind), dimension (nx,ny) ::                 &
+    logical(kind=log_kind), dimension (nx,ny) ::               &
       G_iceUmask  , G_iceTmask
 
     logical(kind=log_kind) :: ltripole
@@ -227,20 +227,20 @@ module ice_dyn_evp1d
                     G_waterxU   , G_wateryU   , G_forcexU   , G_forceyU   , &
                     G_umassdti  , G_fmU       ,                             &
                     G_Tbu       , G_uvel      , G_vvel      ,               &
-                    G_iceTmask,  G_iceUmask)
+                    G_iceTmask  ,  G_iceUmask)
 
     if (my_task == master_task) then
        call set_segments(G_iceTmask, G_iceUmask)
        ! Map from 2d to 1d
-       call convert_2d_1d_dyn(                                                                   &
-                              G_stressp_1 , G_stressp_2 , G_stressp_3 ,  G_stressp_4,     &
-                              G_stressm_1 , G_stressm_2 , G_stressm_3 ,  G_stressm_4,     &
-                              G_stress12_1, G_stress12_2, G_stress12_3, G_stress12_4,     &
-                              G_strength,                                                 &
-                              G_cdn_ocn   , G_aiu       , G_uocn     ,  G_vocn     ,      &
-                              G_waterxU   , G_wateryU   , G_forcexU  , G_forceyU   ,      &
-                              G_umassdti  , G_fmU       ,                                 &
-                              G_Tbu       , G_uvel     , G_vvel,        &
+       call convert_2d_1d_dyn(                                                        &
+                              G_stressp_1 , G_stressp_2 , G_stressp_3 , G_stressp_4 , &
+                              G_stressm_1 , G_stressm_2 , G_stressm_3 , G_stressm_4 , &
+                              G_stress12_1, G_stress12_2, G_stress12_3, G_stress12_4, &
+                              G_strength,                                             &
+                              G_cdn_ocn   , G_aiu       , G_uocn      , G_vocn      , &
+                              G_waterxU   , G_wateryU   , G_forcexU   , G_forceyU   , &
+                              G_umassdti  , G_fmU       ,                             &
+                              G_Tbu       , G_uvel      , G_vvel      ,               &
                               G_iceUmask)
 
 
@@ -283,18 +283,19 @@ module ice_dyn_evp1d
     ltripole = (trim(ns_boundary_type) == 'tripole' .or. &
                 trim(ns_boundary_type) == 'tripoleT')
        do ksub = 1,ndte        ! subcycling
-          call stress_1d (ee, ne, se, nSegT, segTlo, segThi,                           &
-                          uvel, vvel, dxT_1d, dyT_1d, strength,                      &
-                          DminTarea_1d, HTE_1d, HTN_1d, HTEm1_1d, HTNm1_1d, dxhy_1d, dyhx_1d,          &
-                          stressp_1,  stressp_2,  stressp_3,  stressp_4,             &
-                          stressm_1,  stressm_2,  stressm_3,  stressm_4,             &
-                          stress12_1, stress12_2, stress12_3, stress12_4,            &
+          call stress_1d (ee, ne, se, nSegT, segTlo, segThi,                    &
+                          uvel, vvel, dxT_1d, dyT_1d, strength, DminTarea_1d,   &
+                          HTE_1d, HTN_1d, HTEm1_1d, HTNm1_1d, dxhy_1d, dyhx_1d, &
+                          stressp_1,  stressp_2,  stressp_3,  stressp_4,        &
+                          stressm_1,  stressm_2,  stressm_3,  stressm_4,        &
+                          stress12_1, stress12_2, stress12_3, stress12_4,       &
                           str1, str2, str3, str4, str5, str6, str7, str8)
 
-          call stepu_1d  (nSegU, segUlo, segUhi, cdn_ocn, aiu, uocn, vocn,                  &
-                          waterxU, wateryU, forcexU, forceyU, umassdti, fmU, uarear_1d, &
-                          uvel_init, vvel_init, uvel, vvel,                             &
-                          str1, str2, str3, str4, str5, str6, str7, str8,               &
+          call stepu_1d  (nSegU, segUlo, segUhi, cdn_ocn, aiu, uocn, vocn,      &
+                          waterxU, wateryU, forcexU, forceyU,                   &
+                          umassdti, fmU, uarear_1d,                             &
+                          uvel_init, vvel_init, uvel, vvel,                     &
+                          str1, str2, str3, str4, str5, str6, str7, str8,       &
                           nw, sw, sse, Tbu, Cb, rhow, rheofactU)
           if (ltripole) call evp1d_tripole_seam()
           call evp1d_halo_update()
@@ -302,8 +303,8 @@ module ice_dyn_evp1d
        if (ltripole) call evp1d_tripole_stress()
        ! This can be skipped if diagnostics of strintx and strinty is not needed
        ! They will either both be calculated or not.
-       call calc_diag_1d(nSegU, segUlo, segUhi, &
-                         uarear_1d, &
+       call calc_diag_1d(nSegU, segUlo, segUhi,&
+                         uarear_1d,            &
                          str1     , str2     , &
                          str3     , str4     , &
                          str5     , str6     , &
@@ -318,7 +319,7 @@ module ice_dyn_evp1d
        !$omp end target data
 #endif
        ! Map results back to 2d
-       call convert_1d_2d_dyn(                                                                          &
+       call convert_1d_2d_dyn(                                                        &
                               G_stressp_1 , G_stressp_2 , G_stressp_3 , G_stressp_4 , &
                               G_stressm_1 , G_stressm_2 , G_stressm_3 , G_stressm_4 , &
                               G_stress12_1, G_stress12_2, G_stress12_3, G_stress12_4, &
@@ -411,40 +412,41 @@ module ice_dyn_evp1d
        call abort_ice(subname//' ERROR: allocating', file=__FILE__, line=__LINE__)
     endif
 
-    allocate( HTE_1d    (1:nActive_TU_glob), &
-              HTN_1d    (1:nActive_TU_glob), &
-              HTEm1_1d  (1:nActive_TU_glob), &
-              HTNm1_1d  (1:nActive_TU_glob), &
-              dxhy_1d   (1:nActive_TU_glob), &
-              dyhx_1d   (1:nActive_TU_glob), &
-              dxT_1d    (1:nActive_TU_glob), &
-              dyT_1d    (1:nActive_TU_glob), &
-              DminTarea_1d(1:nActive_TU_glob), &
-              strength  (1:nActive_TU_glob), &
-              stressp_1 (1:nActive_TU_glob), &
-              stressp_2 (1:nActive_TU_glob), &
-              stressp_3 (1:nActive_TU_glob), &
-              stressp_4 (1:nActive_TU_glob), &
-              stressm_1 (1:nActive_TU_glob), &
-              stressm_2 (1:nActive_TU_glob), &
-              stressm_3 (1:nActive_TU_glob), &
-              stressm_4 (1:nActive_TU_glob), &
-              stress12_1(1:nActive_TU_glob), &
-              stress12_2(1:nActive_TU_glob), &
-              stress12_3(1:nActive_TU_glob), &
-              stress12_4(1:nActive_TU_glob), &
+    allocate( HTE_1d    (1:nActive_TU_glob),  &
+              HTN_1d    (1:nActive_TU_glob),  &
+              HTEm1_1d  (1:nActive_TU_glob),  &
+              HTNm1_1d  (1:nActive_TU_glob),  &
+              dxhy_1d   (1:nActive_TU_glob),  &
+              dyhx_1d   (1:nActive_TU_glob),  &
+              dxT_1d    (1:nActive_TU_glob),  &
+              dyT_1d    (1:nActive_TU_glob),  &
+              DminTarea_1d(1:nActive_TU_glob),&
+              strength  (1:nActive_TU_glob),  &
+              stressp_1 (1:nActive_TU_glob),  &
+              stressp_2 (1:nActive_TU_glob),  &
+              stressp_3 (1:nActive_TU_glob),  &
+              stressp_4 (1:nActive_TU_glob),  &
+              stressm_1 (1:nActive_TU_glob),  &
+              stressm_2 (1:nActive_TU_glob),  &
+              stressm_3 (1:nActive_TU_glob),  &
+              stressm_4 (1:nActive_TU_glob),  &
+              stress12_1(1:nActive_TU_glob),  &
+              stress12_2(1:nActive_TU_glob),  &
+              stress12_3(1:nActive_TU_glob),  &
+              stress12_4(1:nActive_TU_glob),  &
               stat=ierr)
 
     if (ierr/=0) then
        call abort_ice(subname//' ERROR: allocating', file=__FILE__, line=__LINE__)
     endif
 
-    allocate(cdn_ocn  (1:nActive_TU_glob), aiu      (1:nActive_TU_glob), rheofactU(1:nActive_TU_glob), &
+    allocate(cdn_ocn  (1:nActive_TU_glob), aiu      (1:nActive_TU_glob), &
+             rheofactU(1:nActive_TU_glob),                               &
              uocn     (1:nActive_TU_glob), vocn     (1:nActive_TU_glob), &
              waterxU  (1:nActive_TU_glob), wateryU  (1:nActive_TU_glob), &
              forcexU  (1:nActive_TU_glob), forceyU  (1:nActive_TU_glob), &
              umassdti (1:nActive_TU_glob), fmU      (1:nActive_TU_glob), &
-             uarear_1d(1:nActive_TU_glob),                   &
+             uarear_1d(1:nActive_TU_glob),                               &
              strintxU (1:nActive_TU_glob), strintyU (1:nActive_TU_glob), &
              Tbu      (1:nActive_TU_glob), Cb       (1:nActive_TU_glob), &
              uvel_init(1:nActive_TU_glob), vvel_init(1:nActive_TU_glob), &
@@ -467,10 +469,12 @@ module ice_dyn_evp1d
     ! nStored_TU_glob: the last slot is the dead slot.  Directions that leave the
     ! grid point at it, so the kernels can read a neighbour unconditionally
     ! and get zero -- the same convention the compressed 2-D layout uses.
-    allocate(str1(1:nStored_TU_glob)   , str2(1:nStored_TU_glob), str3(1:nStored_TU_glob), &
-             str4(1:nStored_TU_glob)   , str5(1:nStored_TU_glob), str6(1:nStored_TU_glob), &
-             str7(1:nStored_TU_glob)   , str8(1:nStored_TU_glob),                   &
-             indxTij(1:nStored_TU_glob), uvel(1:nStored_TU_glob), vvel(1:nStored_TU_glob), &
+    allocate(str1(1:nStored_TU_glob)   , str2(1:nStored_TU_glob), &
+             str3(1:nStored_TU_glob)   , str4(1:nStored_TU_glob), &
+             str5(1:nStored_TU_glob)   , str6(1:nStored_TU_glob), &
+             str7(1:nStored_TU_glob)   , str8(1:nStored_TU_glob), &
+             indxTij(1:nStored_TU_glob), uvel(1:nStored_TU_glob), &
+             vvel(1:nStored_TU_glob)   ,                          &
              stat=ierr)
 
     if (ierr/=0) then
@@ -489,9 +493,9 @@ module ice_dyn_evp1d
 
     ! One entry per ghost cell per edge, for the cyclic pass and again for
     ! the zero_gradient/linear_extrap pass.
-    allocate(halo_bc_sgn(4*nghost*(nx+ny)), &
-             halo_bc_dst(4*nghost*(nx+ny)), halo_bc_s1(4*nghost*(nx+ny)), &
-             halo_bc_s2(4*nghost*(nx+ny)), halo_bc_w (4*nghost*(nx+ny)), &
+    allocate(halo_bc_sgn(4*nghost*(nx+ny)),                              &
+             halo_bc_dst(4*nghost*(nx+ny)), halo_bc_s1(4*nghost*(nx+ny)),&
+             halo_bc_s2 (4*nghost*(nx+ny)), halo_bc_w (4*nghost*(nx+ny)),&
              stat=ierr)
 
     if (ierr/=0) then
@@ -620,7 +624,7 @@ module ice_dyn_evp1d
 
     indxti(:) = 0
     indxtj(:) = 0
-    Nmaskt = 0
+    Nmaskt    = 0
     ! The T cells the 2-D solver computes stress at: ilo..ihi+1, jlo..jhi+1,
     ! one cell into the ghosts.  ihi is nx-nghost, so the upper bound is
     ! nx-nghost+1 -- which is nx only when nghost is 1.  Running to nx took an
@@ -655,13 +659,13 @@ module ice_dyn_evp1d
 
      character(len=*), parameter :: subname = '(gather_static)'
 
-     G_uarear = c0
-     G_dyT = c0
-     G_dxT = c0
+     G_uarear    = c0
+     G_dyT       = c0
+     G_dxT       = c0
      G_DminTarea = c0
-     G_dxhy = c0
-     G_dyhx = c0
-     G_tmask = .false.
+     G_dxhy      = c0
+     G_dyhx      = c0
+     G_tmask     = .false.
 
      ! copy from distributed I_* to G_*
      call gather_global(G_uarear, uarear, master_task, distrb_info, grid_ext=.true.)
@@ -700,7 +704,7 @@ module ice_dyn_evp1d
                         G_waterxU   , G_wateryU   , G_forcexU   , G_forceyU   , &
                         G_umassdti  , G_fmU       ,                             &
                         G_Tbu       , G_uvel      , G_vvel      ,               &
-                        G_iceTmask,  G_iceUmask)
+                        G_iceTmask  , G_iceUmask)
 
      use ice_communicate, only : master_task
      use ice_gather_scatter, only : gather_global
@@ -721,17 +725,17 @@ module ice_dyn_evp1d
         L_iceUmask  , L_iceTmask
      ! the four diagnostics, gathered so the round trip leaves alone any cell
      ! this solver does not own -- see the note in convert_1d_2d_dyn
-     real(kind=dbl_kind)   , dimension(:,:,:), intent(in)  ::   &
+     real(kind=dbl_kind), dimension(:,:,:), intent(in)  ::      &
         L_strintxU  , L_strintyU  , L_taubxU    , L_taubyU
-     real(kind=dbl_kind)   , dimension(:,:), intent(inout) ::   &
+     real(kind=dbl_kind), dimension(:,:), intent(inout) ::      &
         G_strintxU  , G_strintyU  , G_taubxU    , G_taubyU
 
      ! nx, ny
-     real(kind=dbl_kind)   , dimension(:,:), intent(out) ::     &
+     real(kind=dbl_kind), dimension(:,:), intent(out) ::        &
         G_stressp_1 , G_stressp_2 , G_stressp_3 , G_stressp_4 , &
         G_stressm_1 , G_stressm_2 , G_stressm_3 , G_stressm_4 , &
         G_stress12_1, G_stress12_2, G_stress12_3, G_stress12_4, &
-        G_strength,                                             &
+        G_strength  ,                                           &
         G_cdn_ocn   , G_aiu       , G_uocn      , G_vocn      , &
         G_waterxU   , G_wateryU   , G_forcexU   , G_forceyU   , &
         G_umassdti  , G_fmU       ,                             &
@@ -742,46 +746,46 @@ module ice_dyn_evp1d
      character(len=*), parameter :: subname = '(gather_dyn)'
 
      ! copy from distributed I_* to G_*
-     call gather_global(G_stressp_1 ,     L_stressp_1,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stressp_2 ,     L_stressp_2,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stressp_3 ,     L_stressp_3,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stressp_4 ,     L_stressp_4,     master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressp_1 , L_stressp_1,  master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressp_2 , L_stressp_2,  master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressp_3 , L_stressp_3,  master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressp_4 , L_stressp_4,  master_task, distrb_info,c0, grid_ext=.true.)
 
-     call gather_global(G_stressm_1 ,     L_stressm_1,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stressm_2 ,     L_stressm_2,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stressm_3 ,     L_stressm_3,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stressm_4 ,     L_stressm_4,     master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressm_1 , L_stressm_1,  master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressm_2 , L_stressm_2,  master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressm_3 , L_stressm_3,  master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stressm_4 , L_stressm_4,  master_task, distrb_info,c0, grid_ext=.true.)
 
-     call gather_global(G_stress12_1,     L_stress12_1,    master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stress12_2,     L_stress12_2,    master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stress12_3,     L_stress12_3,    master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_stress12_4,     L_stress12_4,    master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_strength  ,     L_strength  ,    master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stress12_1, L_stress12_1, master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stress12_2, L_stress12_2, master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stress12_3, L_stress12_3, master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_stress12_4, L_stress12_4, master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_strength  , L_strength  , master_task, distrb_info,c0, grid_ext=.true.)
 
-     call gather_global(G_cdn_ocn   ,     L_cdn_ocn   ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_aiu       ,     L_aiu       ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_uocn      ,     L_uocn      ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_vocn      ,     L_vocn      ,     master_task, distrb_info, grid_ext=.true.)
+     call gather_global(G_cdn_ocn   , L_cdn_ocn   , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_aiu       , L_aiu       , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_uocn      , L_uocn      , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_vocn      , L_vocn      , master_task, distrb_info,    grid_ext=.true.)
 
-     call gather_global(G_waterxU   ,     L_waterxU   ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_wateryU   ,     L_wateryU   ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_forcexU   ,     L_forcexU   ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_forceyU   ,     L_forceyU   ,     master_task, distrb_info, grid_ext=.true.)
+     call gather_global(G_waterxU   , L_waterxU   , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_wateryU   , L_wateryU   , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_forcexU   , L_forcexU   , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_forceyU   , L_forceyU   , master_task, distrb_info,    grid_ext=.true.)
 
-     call gather_global(G_umassdti  ,     L_umassdti  ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_fmU       ,     L_fmU       ,     master_task, distrb_info, grid_ext=.true.)
+     call gather_global(G_umassdti  , L_umassdti  , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_fmU       , L_fmU       , master_task, distrb_info,    grid_ext=.true.)
 
-     call gather_global(G_Tbu       ,     L_Tbu       ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_uvel      ,     L_uvel      ,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_vvel      ,     L_vvel      ,     master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_Tbu       , L_Tbu       , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_uvel      , L_uvel      , master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_vvel      , L_vvel      , master_task, distrb_info,c0, grid_ext=.true.)
      ! Symmetric with the scatter in scatter_dyn, so the round trip is an
      ! identity at every cell this solver does not write.
-     call gather_global(G_strintxU  ,     L_strintxU  ,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_strintyU  ,     L_strintyU  ,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_taubxU    ,     L_taubxU    ,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_taubyU    ,     L_taubyU    ,     master_task, distrb_info,c0, grid_ext=.true.)
-     call gather_global(G_iceTmask  ,     L_iceTmask  ,     master_task, distrb_info, grid_ext=.true.)
-     call gather_global(G_iceUmask  ,     L_iceUmask  ,     master_task, distrb_info, grid_ext=.true.)
+     call gather_global(G_strintxU  , L_strintxU  , master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_strintyU  , L_strintyU  , master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_taubxU    , L_taubxU    , master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_taubyU    , L_taubyU    , master_task, distrb_info,c0, grid_ext=.true.)
+     call gather_global(G_iceTmask  , L_iceTmask  , master_task, distrb_info,    grid_ext=.true.)
+     call gather_global(G_iceUmask  , L_iceUmask  , master_task, distrb_info,    grid_ext=.true.)
 
   end subroutine gather_dyn
 
@@ -804,7 +808,7 @@ module ice_dyn_evp1d
      implicit none
 
      ! nx_block, ny_block, max_blocks
-     real(kind=dbl_kind), dimension(:,:,:), intent(out) :: &
+     real(kind=dbl_kind), dimension(:,:,:), intent(out) ::      &
         L_stressp_1 , L_stressp_2 , L_stressp_3 , L_stressp_4 , &
         L_stressm_1 , L_stressm_2 , L_stressm_3 , L_stressm_4 , &
         L_stress12_1, L_stress12_2, L_stress12_3, L_stress12_4, &
@@ -866,9 +870,9 @@ module ice_dyn_evp1d
      ! stepu_1d both run over 1..nActive_TU_glob, so nothing downstream has to know where
      ! the halo tail begins beyond nActive_TU_glob itself.
      do is = 1, nActive_TU_glob
-        ij = indxti(is) + (indxtj(is) - 1) * nx
-        ijslot(ij)  = is
-        indxTij(is) = ij
+           ij          = indxti(is) + (indxtj(is) - 1) * nx
+           ijslot(ij)  = is
+           indxTij(is) = ij
      end do
 
      ! The read-only cells take the slots after them, in ascending linear
@@ -876,7 +880,7 @@ module ice_dyn_evp1d
      islot = nActive_TU_glob
      do ij = 1, nx * ny
         if (ijslot(ij) == -1) then
-           islot = islot + 1
+           islot          = islot + 1
            ijslot(ij)     = islot
            indxTij(islot) = ij
         endif
@@ -914,23 +918,23 @@ module ice_dyn_evp1d
         i = indxti(is)
         j = indxtj(is)
         ! map
-        uarear_1d(is)  = G_uarear(i, j)
-        dxT_1d(is)     = G_dxT(i, j)
-        dyT_1d(is)     = G_dyT(i, j)
+        uarear_1d(is)    = G_uarear(i, j)
+        dxT_1d(is)       = G_dxT(i, j)
+        dyT_1d(is)       = G_dyT(i, j)
         DminTarea_1d(is) = G_DminTarea(i, j)
-        HTE_1d(is)     = G_HTE(i, j)
-        HTN_1d(is)     = G_HTN(i, j)
-        HTEm1_1d(is)   = G_HTE(i - 1, j)
-        HTNm1_1d(is)   = G_HTN(i, j - 1)
-        dxhy_1d(is)    = G_dxhy(i, j)
-        dyhx_1d(is)    = G_dyhx(i, j)
+        HTE_1d(is)       = G_HTE(i, j)
+        HTN_1d(is)       = G_HTN(i, j)
+        HTEm1_1d(is)     = G_HTE(i - 1, j)
+        HTNm1_1d(is)     = G_HTN(i, j - 1)
+        dxhy_1d(is)      = G_dxhy(i, j)
+        dyhx_1d(is)      = G_dyhx(i, j)
      end do
 
   end subroutine convert_2d_1d_init
 
 !=============================================================================
 
-  subroutine convert_2d_1d_dyn(                                                                    &
+  subroutine convert_2d_1d_dyn(                                                        &
                                G_stressp_1 , G_stressp_2 , G_stressp_3 , G_stressp_4 , &
                                G_stressm_1 , G_stressm_2 , G_stressm_3 , G_stressm_4 , &
                                G_stress12_1, G_stress12_2, G_stress12_3, G_stress12_4, &
@@ -943,7 +947,7 @@ module ice_dyn_evp1d
 
 
      ! nx, ny
-     real(kind=dbl_kind), dimension(:, :), intent(in) :: &
+     real(kind=dbl_kind), dimension(:, :), intent(in) ::       &
         G_stressp_1 , G_stressp_2 , G_stressp_3 , G_stressp_4, &
         G_stressm_1 , G_stressm_2 , G_stressm_3 , G_stressm_4, &
         G_stress12_1, G_stress12_2, G_stress12_3,G_stress12_4, &
@@ -1024,7 +1028,7 @@ module ice_dyn_evp1d
 
 !=============================================================================
 
-  subroutine convert_1d_2d_dyn(                                                                                &
+  subroutine convert_1d_2d_dyn(                                                        &
                                G_stressp_1 , G_stressp_2 , G_stressp_3 , G_stressp_4 , &
                                G_stressm_1 , G_stressm_2 , G_stressm_3 , G_stressm_4 , &
                                G_stress12_1, G_stress12_2, G_stress12_3, G_stress12_4, &
@@ -1233,54 +1237,54 @@ module ice_dyn_evp1d
 
      !$omp parallel do schedule(runtime) private(is)
      do is = lo,up
-        ee(is)=0
-        ne(is)=0
-        se(is)=0
-        nw(is)=0
-        sw(is)=0
-        sse(is)=0
-        aiu(is)=c0
-        rheofactU(is)=c1
-        Cb(is)=c0
-        cdn_ocn(is)=c0
-        dxT_1d(is)=c0
-        dyT_1d(is)=c0
-        DminTarea_1d(is)=c0
-        fmU(is)=c0
-        forcexU(is)=c0
-        forceyU(is)=c0
-        HTE_1d(is)=c0
-        HTEm1_1d(is)=c0
-        HTN_1d(is)=c0
-        HTNm1_1d(is)=c0
-        dxhy_1d(is)=c0
-        dyhx_1d(is)=c0
-        strength(is)= c0
-        stress12_1(is)=c0
-        stress12_2(is)=c0
-        stress12_3(is)=c0
-        stress12_4(is)=c0
-        stressm_1(is)=c0
-        stressm_2(is)=c0
-        stressm_3(is)=c0
-        stressm_4(is)=c0
-        stressp_1(is)=c0
-        stressp_2(is)=c0
-        stressp_3(is)=c0
-        stressp_4(is)=c0
-        strintxU(is)= c0
-        strintyU(is)= c0
-        Tbu(is)=c0
-        uarear_1d(is)=c0
-        umassdti(is)=c0
-        uocn(is)=c0
-        uvel_init(is)=c0
-        uvel(is)=c0
-        vocn(is)=c0
-        vvel_init(is)=c0
-        vvel(is)=c0
-        waterxU(is)=c0
-        wateryU(is)=c0
+        ee(is)          = 0
+        ne(is)          = 0
+        se(is)          = 0
+        nw(is)          = 0
+        sw(is)          = 0
+        sse(is)         = 0
+        aiu(is)         = c0
+        rheofactU(is)   = c1
+        Cb(is)          = c0
+        cdn_ocn(is)     = c0
+        dxT_1d(is)      = c0
+        dyT_1d(is)      = c0
+        DminTarea_1d(is)= c0
+        fmU(is)         = c0
+        forcexU(is)     = c0
+        forceyU(is)     = c0
+        HTE_1d(is)      = c0
+        HTEm1_1d(is)    = c0
+        HTN_1d(is)      = c0
+        HTNm1_1d(is)    = c0
+        dxhy_1d(is)     = c0
+        dyhx_1d(is)     = c0
+        strength(is)    = c0
+        stress12_1(is)  = c0
+        stress12_2(is)  = c0
+        stress12_3(is)  = c0
+        stress12_4(is)  = c0
+        stressm_1(is)   = c0
+        stressm_2(is)   = c0
+        stressm_3(is)   = c0
+        stressm_4(is)   = c0
+        stressp_1(is)   = c0
+        stressp_2(is)   = c0
+        stressp_3(is)   = c0
+        stressp_4(is)   = c0
+        strintxU(is)    = c0
+        strintyU(is)    = c0
+        Tbu(is)         = c0
+        uarear_1d(is)   = c0
+        umassdti(is)    = c0
+        uocn(is)        = c0
+        uvel_init(is)   = c0
+        uvel(is)        = c0
+        vocn(is)        = c0
+        vvel_init(is)   = c0
+        vvel(is)        = c0
+        waterxU(is)     = c0
+        wateryU(is)     = c0
      enddo
      !$omp end parallel do
      !$omp parallel do schedule(runtime) private(is)
@@ -1385,8 +1389,8 @@ module ice_dyn_evp1d
               if (trim(ew_boundary_type) /= 'cyclic') cycle
               isrc = isrc + (nx - 2*nghost)
            endif
-           call halo_point(i, jhi + g, isrc, jhi - g - jshift,              &
-                           isrc, jhi - g - jshift,                          &
+           call halo_point(i, jhi + g, isrc, jhi - g - jshift, &
+                           isrc, jhi - g - jshift,             &
                            0, domark, real(isgn, dbl_kind))
         end do
         end do
@@ -1478,8 +1482,6 @@ module ice_dyn_evp1d
   end subroutine halo_point
 
 !=======================================================================
-
-
 
   subroutine evp1d_halo_update()
 
@@ -1601,10 +1603,10 @@ module ice_dyn_evp1d
         real   (kind=dbl_kind), dimension(:), intent(inout) :: f1, f3
         integer(kind=int_kind), intent(in) :: a, b
         real   (kind=dbl_kind) :: a1, a3, b1, b3
-        a1 = f1(a)
-        a3 = f3(a)
-        b1 = f1(b)
-        b3 = f3(b)
+        a1    = f1(a)
+        a3    = f3(a)
+        b1    = f1(b)
+        b3    = f3(b)
         f1(a) = b3
         f3(a) = b1
         f1(b) = a3
@@ -1615,8 +1617,8 @@ module ice_dyn_evp1d
         real   (kind=dbl_kind), dimension(:), intent(inout) :: f1, f3
         integer(kind=int_kind), intent(in) :: d, sr
         real   (kind=dbl_kind) :: v1, v3
-        v1 = f1(sr)
-        v3 = f3(sr)
+        v1    = f1(sr)
+        v3    = f3(sr)
         f1(d) = v3
         f3(d) = v1
      end subroutine swap_pair
@@ -1661,7 +1663,7 @@ module ice_dyn_evp1d
      if (.not. allocated(tri_a)) then
         allocate(tri_a(nx), tri_b(nx), tri_neg(2), tsy_a(nx), tsy_b(nx), &
                  tst_d(nx*(nghost+1)), tst_s(nx*(nghost+1)), stat=ierr)
-        if (ierr /= 0) call abort_ice(subname//' ERROR: allocating', &
+        if (ierr /= 0) call abort_ice(subname//' ERROR: allocating',     &
                                       file=__FILE__, line=__LINE__)
      endif
 

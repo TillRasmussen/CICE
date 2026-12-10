@@ -61,7 +61,7 @@
          bathymetry_file, & !  input bathymetry for seabed stress
          bathymetry_format, & ! bathymetry file format (default or pop)
          grid_spacing , & !  default of 30.e3m or set by user in namelist
-         grid_ice  , & !  Underlying model grid structure (A, B, C, CD)
+         grid_ice     , & !  Underlying model grid structure (A, B, C, CD)
          grid_ice_thrm, & !  ocean forcing grid for thermo fields (T, U, N, E)
          grid_ice_dynu, & !  ocean forcing grid for dyn U fields  (T, U, N, E)
          grid_ice_dynv, & !  ocean forcing grid for dyn V fields  (T, U, N, E)
@@ -175,7 +175,7 @@
          mask_fieldname !field/var name for the mask variable (in nc files)
 
       interface grid_average_X2Y
-         module procedure grid_average_X2Y_base , &
+         module procedure grid_average_X2Y_base     , &
                           grid_average_X2Y_userwghts, &
                           grid_average_X2Y_NEversion
       end interface
@@ -411,7 +411,7 @@
       endif
 
       if (trim(grid_type) == 'displaced_pole' .or. &
-          trim(grid_type) == 'tripole' .or. &
+          trim(grid_type) == 'tripole' .or.        &
           trim(grid_type) == 'regional') then
 
          ! Fill ULAT
@@ -565,8 +565,8 @@
 #endif
 
       integer (kind=int_kind) :: &
-         i, j, iblk,      &
-         ilo,ihi,jlo,jhi, &      ! beginning and end of physical domain
+         i, j, iblk,             &
+         ilo,ihi,jlo,jhi,        & ! beginning and end of physical domain
          ierr
 
       real (kind=dbl_kind) :: &
@@ -600,7 +600,7 @@
          file=__FILE__, line=__LINE__)
 
       if (trim(grid_type) == 'displaced_pole' .or. &
-          trim(grid_type) == 'tripole' .or. &
+          trim(grid_type) == 'tripole'        .or. &
           trim(grid_type) == 'regional'      ) then
          select case (trim(grid_format))
             case('mom_nc')
@@ -728,30 +728,30 @@
       call ice_timer_start(timer_bound)
 
       ! Update just on the tripole seam to ensure bit-for-bit symmetry across seam
-      call ice_HaloUpdate (tarea,              halo_info, &
-                           field_loc_center,   field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
-      call ice_HaloUpdate (uarea,              halo_info, &
-                           field_loc_NEcorner, field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
-      call ice_HaloUpdate (narea,              halo_info, &
-                           field_loc_Nface,    field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
-      call ice_HaloUpdate (earea,              halo_info, &
-                           field_loc_Eface,    field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
-      call ice_HaloUpdate (tarear,             halo_info, &
-                           field_loc_center,   field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
-      call ice_HaloUpdate (uarear,             halo_info, &
-                           field_loc_NEcorner, field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
-      call ice_HaloUpdate (narear,             halo_info, &
-                           field_loc_Nface,    field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
-      call ice_HaloUpdate (earear,             halo_info, &
-                           field_loc_Eface,    field_type_scalar, &
-                           fillValue=c1,       tripoleOnly=.true.)
+      call ice_HaloUpdate (tarea             , halo_info         , &
+                           field_loc_center  , field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
+      call ice_HaloUpdate (uarea             , halo_info         , &
+                           field_loc_NEcorner, field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
+      call ice_HaloUpdate (narea             , halo_info         , &
+                           field_loc_Nface   , field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
+      call ice_HaloUpdate (earea             , halo_info         , &
+                           field_loc_Eface   , field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
+      call ice_HaloUpdate (tarear            , halo_info         , &
+                           field_loc_center  , field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
+      call ice_HaloUpdate (uarear            , halo_info         , &
+                           field_loc_NEcorner, field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
+      call ice_HaloUpdate (narear            , halo_info         , &
+                           field_loc_Nface   , field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
+      call ice_HaloUpdate (earear            , halo_info         , &
+                           field_loc_Eface   , field_type_scalar , &
+                           fillValue=c1      , tripoleOnly=.true.)
 
       call ice_timer_stop(timer_bound)
 
@@ -931,7 +931,7 @@
 
       if (filetype == 'bin') then
          call ice_open(nu_kmt,kmt_file,32)
-         call ice_read(nu_kmt,1,kmt,'ida4',diag, &
+         call ice_read(nu_kmt,1,kmt,'ida4',diag,   &
                        field_loc=field_loc_center, &
                        field_type=field_type_scalar)
          if (my_task == master_task) then
@@ -940,13 +940,13 @@
       elseif (filetype == 'nc') then
          call ice_open_nc(kmt_file,fid_kmt)
          call ice_read_nc(fid_kmt,1,mask_fieldname,kmt,diag, &
-                          field_loc=field_loc_center, &
+                          field_loc=field_loc_center,        &
                           field_type=field_type_scalar)
          call ice_close_nc(fid_kmt)
       elseif (filetype == 'nc_ext') then
          call ice_open_nc(kmt_file,fid_kmt)
          call ice_read_nc(fid_kmt,1,mask_fieldname,kmt,diag,grid_ext=.true., &
-                          field_loc=field_loc_center, &
+                          field_loc=field_loc_center,                        &
                           field_type=field_type_scalar)
          call ice_close_nc(fid_kmt)
       else
@@ -1077,13 +1077,13 @@
 #endif
 
       integer (kind=int_kind) :: &
-         fid_grid , &           ! file id for netCDF grid file
+         fid_grid ,              & ! file id for netCDF grid file
          ierr
 
       logical (kind=log_kind) :: diag
 
       character (char_len) :: &
-         fieldname              ! field name in netCDF file
+         fieldname                 ! field name in netCDF file
 
       real (kind=dbl_kind) :: &
          pi
@@ -1117,7 +1117,7 @@
       call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag) ! ULAT
       call scatter_global(ULAT, work_g1, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
-      call ice_HaloExtrapolate(ULAT, distrb_info, &
+      call ice_HaloExtrapolate(ULAT, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       call gridbox_verts(ULAT,latt_bounds)
 
@@ -1125,7 +1125,7 @@
       call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag) ! ULON
       call scatter_global(ULON, work_g1, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
-      call ice_HaloExtrapolate(ULON, distrb_info, &
+      call ice_HaloExtrapolate(ULON, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       call gridbox_verts(ULON,lont_bounds)
 
@@ -1133,7 +1133,7 @@
       call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag) ! ANGLE
       call scatter_global(ANGLE, work_g1, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_angle)
-      call ice_HaloExtrapolate(ANGLE, distrb_info, &
+      call ice_HaloExtrapolate(ANGLE, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       ! fix ANGLE: roundoff error due to single precision
       where (ANGLE >  pi) ANGLE =  pi
@@ -1155,7 +1155,7 @@
          call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag)
          call scatter_global(ANGLET, work_g1, master_task, distrb_info, &
                              field_loc_center, field_type_angle)
-         call ice_HaloExtrapolate(ANGLET, distrb_info, &
+         call ice_HaloExtrapolate(ANGLET, distrb_info,                  &
                                   ew_boundary_type, ns_boundary_type)
          where (ANGLET >  pi) ANGLET =  pi
          where (ANGLET < -pi) ANGLET = -pi
@@ -1163,13 +1163,13 @@
          call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag)
          call scatter_global(TLON, work_g1, master_task, distrb_info, &
                              field_loc_center, field_type_scalar)
-         call ice_HaloExtrapolate(TLON, distrb_info, &
+         call ice_HaloExtrapolate(TLON, distrb_info,                  &
                                   ew_boundary_type, ns_boundary_type)
          fieldname="tlat"
          call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag)
          call scatter_global(TLAT, work_g1, master_task, distrb_info, &
                              field_loc_center, field_type_scalar)
-         call ice_HaloExtrapolate(TLAT, distrb_info, &
+         call ice_HaloExtrapolate(TLAT, distrb_info,                  &
                                   ew_boundary_type, ns_boundary_type)
       endif
       !-----------------------------------------------------------------
@@ -1219,9 +1219,9 @@
 #endif
 
       integer (kind=int_kind) :: &
-         i, j, iblk, &
+         i, j, iblk,      &
          ilo,ihi,jlo,jhi, &     ! beginning and end of physical domain
-         fid_grid , &           ! file id for netCDF grid file
+         fid_grid ,       &     ! file id for netCDF grid file
          ierr
 
       logical (kind=log_kind) :: diag
@@ -1340,15 +1340,15 @@
       enddo
       call ice_HaloUpdate     (dxU,              halo_info, &
                                field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dxU, distrb_info, &
+      call ice_HaloExtrapolate(dxU, distrb_info,            &
                                ew_boundary_type, ns_boundary_type)
       call ice_HaloUpdate     (dxT,              halo_info, &
                                field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dxT, distrb_info, &
+      call ice_HaloExtrapolate(dxT, distrb_info,            &
                                ew_boundary_type, ns_boundary_type)
       call ice_HaloUpdate     (dxE,              halo_info, &
                                field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dxE, distrb_info, &
+      call ice_HaloExtrapolate(dxE, distrb_info,            &
                                ew_boundary_type, ns_boundary_type)
 
       fieldname='hte'
@@ -1376,17 +1376,17 @@
          enddo
          enddo
       enddo
-      call ice_HaloUpdate     (dyU,              halo_info, &
+      call ice_HaloUpdate     (dyU             , halo_info  , &
                                field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dyU, distrb_info, &
+      call ice_HaloExtrapolate(dyU             , distrb_info, &
                                ew_boundary_type, ns_boundary_type)
-      call ice_HaloUpdate     (dyT,              halo_info, &
+      call ice_HaloUpdate     (dyT             , halo_info  , &
                                field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dyT, distrb_info, &
+      call ice_HaloExtrapolate(dyT             , distrb_info, &
                                ew_boundary_type, ns_boundary_type)
-      call ice_HaloUpdate     (dyN,              halo_info, &
+      call ice_HaloUpdate     (dyN             , halo_info  , &
                                field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dyN, distrb_info, &
+      call ice_HaloExtrapolate(dyN             , distrb_info, &
                                ew_boundary_type, ns_boundary_type)
 
       deallocate(work_g1x, stat=ierr)
@@ -1429,10 +1429,10 @@
          ilo,ihi,jlo,jhi      ! beginning and end of physical domain
 
       real (kind=dbl_kind) :: &
-           closelat, &        ! Single-column latitude value
-           closelon, &        ! Single-column longitude value
-           closelatidx, &     ! Single-column latitude index to retrieve
-           closelonidx        ! Single-column longitude index to retrieve
+           closelat,    &        ! Single-column latitude value
+           closelon,    &        ! Single-column longitude value
+           closelatidx, &        ! Single-column latitude index to retrieve
+           closelonidx           ! Single-column longitude index to retrieve
 
       integer (kind=int_kind) :: &
            start(2), &        ! Start index to read in
@@ -1526,8 +1526,8 @@
 
          pos_lons(:)= mod(lons(:) + 360._dbl_kind,360._dbl_kind)
          pos_scmlon = mod(scmlon  + 360._dbl_kind,360._dbl_kind)
-         start(1) = (MINLOC(abs(pos_lons-pos_scmlon),dim=1))
-         start(2) = (MINLOC(abs(lats    -scmlat    ),dim=1))
+         start(1)   = (MINLOC(abs(pos_lons-pos_scmlon),dim=1))
+         start(2)   = (MINLOC(abs(lats    -scmlat    ),dim=1))
 
          deallocate(lats)
          deallocate(lons)
@@ -1638,8 +1638,8 @@
                                  (tarea(i,j,  iblk) + tarea(i+1,j,  iblk) &
                                 + tarea(i,j+1,iblk) + tarea(i+1,j+1,iblk))
             endif
-            tarear(i,j,iblk)   = c1/tarea(i,j,iblk)
-            uarear(i,j,iblk)   = c1/uarea(i,j,iblk)
+            tarear(i,j,iblk)    = c1/tarea(i,j,iblk)
+            uarear(i,j,iblk)    = c1/uarea(i,j,iblk)
 
             if (single_column) then
                ULAT  (i,j,iblk) = TLAT(i,j,iblk)+(pi/nj)
@@ -1696,7 +1696,7 @@
 
       integer (kind=int_kind) :: &
          fid_grid, &            ! file id for netCDF grid file
-         varid, &               ! netcdf varid
+         varid,    &            ! netcdf varid
          ierr
 
       logical (kind=log_kind) :: diag
@@ -1709,12 +1709,9 @@
 
       character(len=*), parameter :: subname = '(mom_grid)'
 
-      ! mom_corners_global synthesises the j = ny_global+1 row itself, and the
-      ! fold it implements is the U-fold.  The T-fold folds about a different
-      ! row and leaves a degenerate seam to average; neither is written here.
       if (ns_boundary_type == 'tripoleT') then
          call abort_ice(subname//" ERROR: ns_boundary_type='tripoleT' not implemented "// &
-                        "for grid_format='mom_nc'. Use 'tripole' instead.", &
+                        "for grid_format='mom_nc'. Use 'tripole' instead.",               &
                         file=__FILE__, line=__LINE__)
       endif
 
@@ -1741,8 +1738,8 @@
       call ice_read_global_nc(fid_grid,1,fieldname,work_mom,diag)
       call mom_corners_global(work_mom, G_ULAT, G_TLAT, work_gE, work_gN)
       ! create bounds fields for cf-compliant output
-      call mom_bounds(G_ULAT, latt_bounds) ! u points define corners for t-cells
-      call mom_bounds(G_TLAT, latu_bounds) ! t points define corners for u-cells
+      call mom_bounds(G_ULAT, latt_bounds)  ! u points define corners for t-cells
+      call mom_bounds(G_TLAT, latu_bounds)  ! t points define corners for u-cells
       call mom_bounds(work_gN, late_bounds) ! n points define corners for e-cells
       call mom_bounds(work_gE, latn_bounds) ! e points define corners for n-cells
       !distribute global array to local
@@ -1774,12 +1771,12 @@
       call mom_grid_rotation_angle(G_ULON, G_ULAT, G_TLON(1:nx_global,1:ny_global), work_g1) ! anglet
       call scatter_global(ANGLET, work_g1, master_task, distrb_info, &
                            field_loc_center, field_type_angle)
-      call ice_HaloExtrapolate(ANGLET, distrb_info, &
+      call ice_HaloExtrapolate(ANGLET, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       call mom_grid_rotation_angle(G_TLON, G_TLAT, G_ULON(2:nx_global+1,2:ny_global+1), work_g1) ! angle
-      call scatter_global(ANGLE, work_g1, master_task, distrb_info, &
+      call scatter_global(ANGLE, work_g1, master_task, distrb_info,  &
                            field_loc_NEcorner, field_type_angle)
-      call ice_HaloExtrapolate(ANGLE, distrb_info, &
+      call ice_HaloExtrapolate(ANGLE, distrb_info,                   &
                                ew_boundary_type, ns_boundary_type)
 
       deallocate(work_g1, G_ULAT, G_TLAT, G_TLON, G_ULON, stat=ierr)
@@ -1967,20 +1964,20 @@
 
       ! Get bounds of grid boxes for each block as follows:
       ! (1) SW corner, (2) SE corner, (3) NE corner, (4) NW corner
-      call scatter_global(work_bounds, G_corners(1:nx_global, 1:ny_global), &
-                         master_task, distrb_info, &
+      call scatter_global(work_bounds, G_corners(1:nx_global, 1:ny_global),     &
+                         master_task, distrb_info,                              &
                          field_loc_NEcorner, field_type_scalar)
       bounds(1,:,:,:) = work_bounds(:,:,:)
-      call scatter_global(work_bounds, G_corners(2:nx_global+1, 1:ny_global), &
-                         master_task, distrb_info, &
+      call scatter_global(work_bounds, G_corners(2:nx_global+1, 1:ny_global),   &
+                         master_task, distrb_info,                              &
                          field_loc_NEcorner, field_type_scalar)
       bounds(2,:,:,:) = work_bounds(:,:,:)
       call scatter_global(work_bounds, G_corners(2:nx_global+1, 2:ny_global+1), &
-                         master_task, distrb_info, &
+                         master_task, distrb_info,                              &
                          field_loc_NEcorner, field_type_scalar)
       bounds(3,:,:,:) = work_bounds(:,:,:)
-      call scatter_global(work_bounds, G_corners(1:nx_global, 2:ny_global+1), &
-                         master_task, distrb_info, &
+      call scatter_global(work_bounds, G_corners(1:nx_global, 2:ny_global+1),   &
+                         master_task, distrb_info,                              &
                          field_loc_NEcorner, field_type_scalar)
       bounds(4,:,:,:) = work_bounds(:,:,:)
 
@@ -2018,24 +2015,24 @@
 
       ! distribute to processors
       ! subset G_T to active cells by dropping right/top halo
-      call scatter_global(T, G_T(1:nx_global, 1:ny_global), &
-                          master_task, distrb_info, &
+      call scatter_global(T, G_T(1:nx_global, 1:ny_global),     &
+                          master_task, distrb_info,             &
                           field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(T, distrb_info, &
+      call ice_HaloExtrapolate(T, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       ! subset G_U/G_E/G_N to active cells by dropping left/bottom edge
       call scatter_global(U, G_U(2:nx_global+1, 2:ny_global+1), &
-                          master_task, distrb_info, &
+                          master_task, distrb_info,             &
                           field_loc_NEcorner, field_type_scalar)
-      call ice_HaloExtrapolate(U, distrb_info, &
+      call ice_HaloExtrapolate(U, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       call scatter_global(N, G_N(1:nx_global, 2:ny_global+1), master_task, distrb_info, &
                          field_loc_Nface, field_type_scalar)
-      call ice_HaloExtrapolate(N, distrb_info, &
+      call ice_HaloExtrapolate(N, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       call scatter_global(E, G_E(2:nx_global+1, 1:ny_global), master_task, distrb_info, &
                           field_loc_Eface, field_type_scalar)
-      call ice_HaloExtrapolate(E, distrb_info, &
+      call ice_HaloExtrapolate(E, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
 
       end subroutine mom_corners_scatter
@@ -2059,12 +2056,12 @@
       character(len=*), parameter :: subname = '(mom_dx)'
 
       if (my_task == master_task) then
-         allocate( &
+         allocate(                      &
             G_dxT(nx_global,ny_global), &
             G_dxN(nx_global,ny_global), &
             G_dxE(nx_global,ny_global), &
             G_dxU(nx_global,ny_global), &
-            stat=ierr &
+            stat=ierr                   &
          )
       else
          allocate(G_dxT(1,1), G_dxE(1,1), G_dxU(1,1), G_dxN(1,1), stat=ierr)
@@ -2089,22 +2086,22 @@
          ! fill the last col
          jm1 = 2 ; jm2 = 3 ! middle , top of first row
          do j = 1, ny_global
-            G_dxT(nx_global,j) = work_mom(2*nx_global - 1, jm1) + work_mom(2*nx_global, jm1)     !dxT
-            G_dxN(nx_global,j) = work_mom(2*nx_global - 1, jm2) + work_mom(2*nx_global, jm2)     !dxN
+            G_dxT(nx_global,j)  = work_mom(2*nx_global - 1, jm1) + work_mom(2*nx_global, jm1)     !dxT
+            G_dxN(nx_global,j)  = work_mom(2*nx_global - 1, jm2) + work_mom(2*nx_global, jm2)     !dxN
             jm1 = jm1 + 2 ; jm2 = jm2 + 2
          enddo
          jm1 = 2 ; jm2 = 3 ! middle , top of first row
          select case (trim(ew_boundary_type))
             case('cyclic')
                do j = 1, ny_global
-                  G_dxE(nx_global,j) = work_mom(2*nx_global, jm1) + work_mom(1, jm1)     !dxE
-                  G_dxU(nx_global,j) = work_mom(2*nx_global, jm2) + work_mom(1, jm2)     !dxU
+                  G_dxE(nx_global,j)  = work_mom(2*nx_global, jm1) + work_mom(1, jm1)     !dxE
+                  G_dxU(nx_global,j)  = work_mom(2*nx_global, jm2) + work_mom(1, jm2)     !dxU
                   jm1 = jm1 + 2 ; jm2 = jm2 + 2
                enddo
             case('open','zero_gradient','linear_extrap')
                do j = 1, ny_global
-                  G_dxE(nx_global,j) = 4*work_mom(2*nx_global, jm1) - 2*work_mom(2*nx_global-1, jm1)     !dxE
-                  G_dxU(nx_global,j) = 4*work_mom(2*nx_global, jm2) - 2*work_mom(2*nx_global-1, jm2)     !dxU
+                  G_dxE(nx_global,j)  = 4*work_mom(2*nx_global, jm1) - 2*work_mom(2*nx_global-1, jm1)     !dxE
+                  G_dxU(nx_global,j)  = 4*work_mom(2*nx_global, jm2) - 2*work_mom(2*nx_global-1, jm2)     !dxU
                   jm1 = jm1 + 2 ; jm2 = jm2 + 2
                enddo
          end select
@@ -2112,27 +2109,15 @@
 
       call scatter_global(dxT, G_dxT, master_task, distrb_info, &
                            field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dxT, distrb_info, &
+      call ice_HaloExtrapolate(dxT, distrb_info,                &
                                ew_boundary_type, ns_boundary_type)
       call scatter_global(HTN, G_dxN, master_task, distrb_info, &
                            field_loc_Nface, field_type_scalar)
-      call ice_HaloExtrapolate(HTN, distrb_info, &
+      call ice_HaloExtrapolate(HTN, distrb_info,                &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         ! fillValue=c0, not the default spval: blocks that land elimination
-         ! removed are owned by no task, so the gather would stamp 1e30
-         ! into them.  The distributed array leaves those cells at c0,
-         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
-         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
          call gather_global(G_HTN, HTN, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
-         ! The gather writes its fill value wherever a block is owned by no task,
-         ! which land elimination makes common.  evp1d reads G_HTE(i-1,j) and
-         ! G_HTN(i,j-1) at cells beside such a block, so it saw c0 where a real
-         ! cell-edge distance belongs and its answer depended on the decomposition.
-         ! The interior comes from the global array instead, which no distribution
-         ! can touch.  The rim stays as the gather left it: the halo machinery
-         ! already handles cyclic, the tripole fold and the extrapolation.
          if (my_task == master_task) then
             G_HTN(1+nghost:nx_global+nghost,1+nghost:ny_global+nghost) = G_dxN(:,:)
          endif
@@ -2140,11 +2125,11 @@
       dxN(:,:,:) = HTN(:,:,:)
       call scatter_global(dxE, G_dxE, master_task, distrb_info, &
                            field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dxE, distrb_info, &
+      call ice_HaloExtrapolate(dxE, distrb_info,                &
                                ew_boundary_type, ns_boundary_type)
       call scatter_global(dxU, G_dxU, master_task, distrb_info, &
                            field_loc_NEcorner, field_type_scalar)
-      call ice_HaloExtrapolate(dxU, distrb_info, &
+      call ice_HaloExtrapolate(dxU, distrb_info,                &
                                ew_boundary_type, ns_boundary_type)
 
       deallocate(G_dxT, G_dxE, G_dxU, G_dxN, stat=ierr)
@@ -2163,20 +2148,20 @@
       real (kind=dbl_kind), dimension(:,:), allocatable :: &
          G_dyT, G_dyN, G_dyE, G_dyU
 
-      integer (kind=int_kind) :: &
-         i, j, &
+      integer (kind=int_kind) ::  &
+         i, j,                    &
          im1, im2, jm1, jm2, jm3, &  ! i & j for mom supergrid
          ierr
 
       character(len=*), parameter :: subname = '(mom_dy)'
 
       if (my_task == master_task) then
-         allocate( &
+         allocate(                      &
             G_dyT(nx_global,ny_global), &
             G_dyN(nx_global,ny_global), &
             G_dyE(nx_global,ny_global), &
             G_dyU(nx_global,ny_global), &
-            stat=ierr &
+            stat=ierr                   &
          )
       else
          allocate(G_dyT(1,1), G_dyE(1,1), G_dyU(1,1), G_dyN(1,1), stat=ierr)
@@ -2200,44 +2185,44 @@
          ! fill the top row
          im1 = 2 ; im2 = 3 ! middle , right edge of first column
          do i = 1, nx_global
-            G_dyT(i,ny_global) = work_mom(im1, 2*ny_global - 1) + work_mom(im1, 2*ny_global)                   !dyT
-            G_dyE(i,ny_global) = work_mom(im2, 2*ny_global - 1) + work_mom(im2, 2*ny_global)                   !dyE
+            G_dyT(i,ny_global) = work_mom(im1, 2*ny_global - 1) + work_mom(im1, 2*ny_global)                !dyT
+            G_dyE(i,ny_global) = work_mom(im2, 2*ny_global - 1) + work_mom(im2, 2*ny_global)                !dyE
             im1 = im1 + 2 ; im2 = im2 + 2
          enddo
          im1 = 2 ; im2 = 3
          select case (trim(ns_boundary_type))
             case('tripole')
                do i = 1, nx_global
-                  G_dyN(i,ny_global) = work_mom(im1, 2*ny_global) + work_mom(2*nx_global+2-im1, 2*ny_global)      !dyN
-                  G_dyU(i,ny_global) = work_mom(im2, 2*ny_global) + work_mom(2*nx_global+2-im2, 2*ny_global)      !dyU
+                  G_dyN(i,ny_global) = work_mom(im1, 2*ny_global) + work_mom(2*nx_global+2-im1, 2*ny_global) !dyN
+                  G_dyU(i,ny_global) = work_mom(im2, 2*ny_global) + work_mom(2*nx_global+2-im2, 2*ny_global) !dyU
                   im1 = im1 + 2 ; im2 = im2 + 2
                enddo
             case('cyclic')
                do i = 1, nx_global
-                  G_dyN(i,ny_global) = work_mom(im1, 2*ny_global) + work_mom(im1, 1)                              !dyN
-                  G_dyU(i,ny_global) = work_mom(im2, 2*ny_global) + work_mom(im2, 1)                              !dyU
+                  G_dyN(i,ny_global) = work_mom(im1, 2*ny_global) + work_mom(im1, 1)                         !dyN
+                  G_dyU(i,ny_global) = work_mom(im2, 2*ny_global) + work_mom(im2, 1)                         !dyU
                   im1 = im1 + 2 ; im2 = im2 + 2
                enddo
             case('open','zero_gradient','linear_extrap')
                do i = 1, nx_global
-                  G_dyN(i,ny_global) = 4*work_mom(im1, 2*ny_global) - 2*work_mom(im1, 2*ny_global-1)               !dyN
-                  G_dyU(i,ny_global) = 4*work_mom(im2, 2*ny_global) - 2*work_mom(im2, 2*ny_global-1)               !dyU
+                  G_dyN(i,ny_global) = 4*work_mom(im1, 2*ny_global) - 2*work_mom(im1, 2*ny_global-1)         !dyN
+                  G_dyU(i,ny_global) = 4*work_mom(im2, 2*ny_global) - 2*work_mom(im2, 2*ny_global-1)         !dyU
                   im1 = im1 + 2 ; im2 = im2 + 2
                enddo
          end select
       endif
 
-      call scatter_global(dyT, G_dyT, master_task, distrb_info, &
+      call scatter_global(dyT, G_dyT, master_task, distrb_info,   &
             field_loc_center, field_type_scalar)
-      call ice_HaloExtrapolate(dyT, distrb_info, &
+      call ice_HaloExtrapolate(dyT, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
-      call scatter_global(dyN, G_dyN, master_task, distrb_info, &
+      call scatter_global(dyN, G_dyN, master_task, distrb_info,   &
             field_loc_Nface, field_type_scalar)
-      call ice_HaloExtrapolate(dyN, distrb_info, &
+      call ice_HaloExtrapolate(dyN, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
-      call scatter_global(HTE, G_dyE, master_task, distrb_info, &
+      call scatter_global(HTE, G_dyE, master_task, distrb_info,   &
             field_loc_Eface, field_type_scalar)
-      call ice_HaloExtrapolate(HTE, distrb_info, &
+      call ice_HaloExtrapolate(HTE, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
          call gather_global(G_HTE, HTE, master_task, distrb_info, &
@@ -2256,7 +2241,7 @@
       dyE(:,:,:) = HTE(:,:,:)
       call scatter_global(dyU, G_dyU, master_task, distrb_info, &
             field_loc_NEcorner, field_type_scalar)
-      call ice_HaloExtrapolate(dyU, distrb_info, &
+      call ice_HaloExtrapolate(dyU, distrb_info,                &
                                ew_boundary_type, ns_boundary_type)
 
       deallocate(G_dyT, G_dyN, G_dyE, G_dyU)
@@ -2274,10 +2259,10 @@
 
       real (kind=dbl_kind), dimension(:,:), intent(in) :: work_mom
 
-      integer (kind=int_kind) :: &
-         i, j, iblk, &
+      integer (kind=int_kind) ::        &
+         i, j, iblk,                    &
          im1, im2, jm1, jm2, im3, jm3 , & ! i & j for mom supergrid
-         ilo,ihi,jlo,jhi , &    ! beginning and end of physical domain
+         ilo,ihi,jlo,jhi ,              & ! beginning and end of physical domain
          ierr
 
       type (block) :: &
@@ -2307,10 +2292,10 @@
       !$OMP END PARALLEL DO
 
       if (my_task == master_task) then
-         allocate( &
+         allocate(                        &
             G_tarea(nx_global,ny_global), &
             G_uarea(nx_global,ny_global), &
-            stat=ierr &
+            stat=ierr                     &
          )
       else
          allocate(G_tarea(1,1), G_uarea(1,1), stat=ierr )
@@ -2382,23 +2367,23 @@
                   (trim(ew_boundary_type) == 'cyclic')) then
             G_uarea(nx_global,ny_global) = work_mom(im2, jm2) + work_mom(1, jm2) &
                                           + work_mom(im2, 1) + work_mom(1, 1)
-         else if ((trim(ns_boundary_type) == 'cyclic') .and. &
-                  (trim(ew_boundary_type) == 'open' .or. &
+         else if ((trim(ns_boundary_type) == 'cyclic')       .and.&
+                  (trim(ew_boundary_type) == 'open'          .or. &
                    trim(ew_boundary_type) == 'zero_gradient' .or. &
                    trim(ew_boundary_type) == 'linear_extrap')) then
             G_uarea(nx_global,ny_global) = 4*work_mom(im2, jm2) + 4*work_mom(im2, 1) &
                                           - 2*work_mom(im1, jm2) - 2*work_mom(im1, 1)
-         else if ((trim(ns_boundary_type) == 'open' .or. &
-                   trim(ns_boundary_type) == 'zero_gradient' .or. &
+         else if ((trim(ns_boundary_type) == 'open'            .or. &
+                   trim(ns_boundary_type) == 'zero_gradient'   .or. &
                    trim(ns_boundary_type) == 'linear_extrap') .and. &
                   (trim(ew_boundary_type) == 'cyclic')) then
             G_uarea(nx_global,ny_global) = 4*work_mom(im2, jm2) + 4*work_mom(1, jm2) &
                                           - 2*work_mom(im2, jm1) - 2*work_mom(1, jm1)
-         else if ((trim(ns_boundary_type) == 'open' .or. &
-                   trim(ns_boundary_type) == 'zero_gradient' .or. &
+         else if ((trim(ns_boundary_type) == 'open'           .or.  &
+                   trim(ns_boundary_type) == 'zero_gradient'  .or.  &
                    trim(ns_boundary_type) == 'linear_extrap') .and. &
-                  (trim(ew_boundary_type) == 'open' .or. &
-                   trim(ew_boundary_type) == 'zero_gradient' .or. &
+                  (trim(ew_boundary_type) == 'open'           .or.  &
+                   trim(ew_boundary_type) == 'zero_gradient'  .or.  &
                    trim(ew_boundary_type) == 'linear_extrap')) then
             G_uarea(nx_global,ny_global) = 8*work_mom(im2, jm2) &
                                  - 2*work_mom(im2, jm1) - 2*work_mom(im1, jm2)
@@ -2433,8 +2418,8 @@
       ! local vars
       real (kind=dbl_kind)   :: &
          lon_scale, &  ! The trigonometric scaling factor converting changes in longitude to equivalent distances in latitudes [nondim]
-         len_lon, &
-         lon_adj, &
+         len_lon,   &
+         lon_adj,   &
          lonB(2,2), &
          pi
       integer (kind=int_kind) :: i, j, m, n
@@ -2482,7 +2467,7 @@
 
       subroutine geosgrid_nc
 
-      use ice_constants, only: &
+      use ice_constants, only:                  &
           field_loc_center, field_loc_NEcorner, &
           field_type_scalar, field_type_angle
 #ifdef USE_NETCDF
@@ -2494,16 +2479,16 @@
 
       logical (kind=log_kind) :: diag
 
-      character (char_len) :: &
+      character (char_len) ::    &
          fieldname             ! field name in netCDF file
 
-      real (kind=dbl_kind) :: &
+      real (kind=dbl_kind) ::    &
          pi
 
       real (kind=dbl_kind), dimension(:,:), allocatable :: &
          work_g1
 
-      integer(kind=int_kind) :: &
+      integer(kind=int_kind) ::  &
          varid
       integer (kind=int_kind) :: &
          status                ! status flag
@@ -2531,7 +2516,7 @@
       call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag) ! ULAT
       call scatter_global(ULAT, work_g1, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
-      call ice_HaloExtrapolate(ULAT, distrb_info, &
+      call ice_HaloExtrapolate(ULAT, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       call gridbox_verts(ULAT,latt_bounds)
 
@@ -2539,7 +2524,7 @@
       call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag) ! ULON
       call scatter_global(ULON, work_g1, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
-      call ice_HaloExtrapolate(ULON, distrb_info, &
+      call ice_HaloExtrapolate(ULON, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       call gridbox_verts(ULON,lont_bounds)
 
@@ -2547,7 +2532,7 @@
       call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag) ! ANGLE
       call scatter_global(ANGLE, work_g1, master_task, distrb_info, &
                           field_loc_NEcorner, field_type_angle)
-      call ice_HaloExtrapolate(ANGLE, distrb_info, &
+      call ice_HaloExtrapolate(ANGLE, distrb_info,                  &
                                ew_boundary_type, ns_boundary_type)
       ! fix ANGLE: roundoff error due to single precision
       where (ANGLE >  pi) ANGLE =  pi
@@ -2569,21 +2554,21 @@
          call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag)
          call scatter_global(ANGLET, work_g1, master_task, distrb_info, &
                              field_loc_center, field_type_angle)
-         call ice_HaloExtrapolate(ANGLET, distrb_info, &
+         call ice_HaloExtrapolate(ANGLET, distrb_info,                  &
                                   ew_boundary_type, ns_boundary_type)
          where (ANGLET >  pi) ANGLET =  pi
          where (ANGLET < -pi) ANGLET = -pi
          fieldname="tlon"
          call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag)
-         call scatter_global(TLON, work_g1, master_task, distrb_info, &
+         call scatter_global(TLON, work_g1, master_task, distrb_info,   &
                              field_loc_center, field_type_scalar)
-         call ice_HaloExtrapolate(TLON, distrb_info, &
+         call ice_HaloExtrapolate(TLON, distrb_info,                    &
                                   ew_boundary_type, ns_boundary_type)
          fieldname="tlat"
          call ice_read_global_nc(fid_grid,1,fieldname,work_g1,diag)
-         call scatter_global(TLAT, work_g1, master_task, distrb_info, &
+         call scatter_global(TLAT, work_g1, master_task, distrb_info,   &
                              field_loc_center, field_type_scalar)
-         call ice_HaloExtrapolate(TLAT, distrb_info, &
+         call ice_HaloExtrapolate(TLAT, distrb_info,                    &
                                   ew_boundary_type, ns_boundary_type)
       endif
       !-----------------------------------------------------------------
@@ -2605,7 +2590,7 @@
          call ice_close_nc(fid_grid)
       endif
 #else
-      call abort_ice(subname//'ERROR: USE_NETCDF cpp not defined', &
+      call abort_ice(subname//'ERROR: USE_NETCDF cpp not defined',      &
           file=__FILE__, line=__LINE__)
 #endif
 
@@ -2619,11 +2604,11 @@
       subroutine rectgrid
 
       integer (kind=int_kind) :: &
-         i, j, &
+         i, j,                   &
          imid, jmid
 
       real (kind=dbl_kind) :: &
-         length,  &
+         length,              &
          rad_to_deg
 
       real (kind=dbl_kind), dimension(:,:), allocatable :: &
@@ -2640,8 +2625,8 @@
       if (icepack_warnings_aborted()) call abort_ice(error_message=subname, &
          file=__FILE__, line=__LINE__)
 
-      hm (:,:,:) = c0
-      kmt(:,:,:) = c0
+      hm (:,:,:)   = c0
+      kmt(:,:,:)   = c0
       angle(:,:,:) = c0   ! "square with the world"
 
       allocate(work_g1(nx_global,ny_global))
@@ -2658,7 +2643,7 @@
 
          if (my_task == master_task) then
             work_g1 = c0
-            length = dxrect*cm_to_m/radius*rad_to_deg
+            length  = dxrect*cm_to_m/radius*rad_to_deg
 
             work_g1(1,:) = lonrefrect ! reference lon from namelist
 
@@ -2689,7 +2674,7 @@
          endif
          call scatter_global(ULAT, work_g1, master_task, distrb_info, &
                              field_loc_NEcorner, field_type_scalar)
-         call ice_HaloExtrapolate(ULAT, distrb_info, &
+         call ice_HaloExtrapolate(ULAT, distrb_info,                  &
                                   ew_boundary_type, ns_boundary_type)
 
          if (my_task == master_task) then
@@ -2822,11 +2807,11 @@
         ! extend spacing from center of grid outward.
 
         integer (kind=int_kind) :: &
-             i, j, &
+             i, j,                 &
              center1, center2 ! array centers for expanding dx, dy
 
         real (kind=dbl_kind) :: &
-             length,  &
+             length,            &
              rad_to_deg
 
         real (kind=dbl_kind), dimension(:,:), allocatable :: &
@@ -3151,20 +3136,8 @@
       call ice_HaloExtrapolate(HTN, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         ! fillValue=c0, not the default spval: blocks that land elimination
-         ! removed are owned by no task, so the gather would stamp 1e30
-         ! into them.  The distributed array leaves those cells at c0,
-         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
-         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
          call gather_global(G_HTN, HTN, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
-         ! The gather writes its fill value wherever a block is owned by no task,
-         ! which land elimination makes common.  evp1d reads G_HTE(i-1,j) and
-         ! G_HTN(i,j-1) at cells beside such a block, so it saw c0 where a real
-         ! cell-edge distance belongs and its answer depended on the decomposition.
-         ! The interior comes from the global array instead, which no distribution
-         ! can touch.  The rim stays as the gather left it: the halo machinery
-         ! already handles cyclic, the tripole fold and the extrapolation.
          if (my_task == master_task) then
             G_HTN(1+nghost:nx_global+nghost,1+nghost:ny_global+nghost) = work_g(:,:)
          endif
@@ -3281,20 +3254,8 @@
       call ice_HaloExtrapolate(HTE, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
       if (save_ghte_ghtn) then
-         ! fillValue=c0, not the default spval: blocks that land elimination
-         ! removed are owned by no task, so the gather would stamp 1e30
-         ! into them.  The distributed array leaves those cells at c0,
-         ! and evp1d forms cyp/cym from this one -- 1.5*HTE-0.5*HTEm1
-         ! with HTEm1=1e30 is -5e29, which is a blown-up stress.
          call gather_global(G_HTE, HTE, master_task, distrb_info, &
                             fillValue=c0, grid_ext=.true.)
-         ! The gather writes its fill value wherever a block is owned by no task,
-         ! which land elimination makes common.  evp1d reads G_HTE(i-1,j) and
-         ! G_HTN(i,j-1) at cells beside such a block, so it saw c0 where a real
-         ! cell-edge distance belongs and its answer depended on the decomposition.
-         ! The interior comes from the global array instead, which no distribution
-         ! can touch.  The rim stays as the gather left it: the halo machinery
-         ! already handles cyclic, the tripole fold and the extrapolation.
          if (my_task == master_task) then
             G_HTE(1+nghost:nx_global+nghost,1+nghost:ny_global+nghost) = work_g(:,:)
          endif
@@ -3824,17 +3785,17 @@
       endif   ! regional
 
       call ice_timer_start(timer_bound)
-      call ice_HaloUpdate (NLON,             halo_info, &
-                           field_loc_Nface,  field_type_scalar, &
+      call ice_HaloUpdate (NLON           , halo_info        , &
+                           field_loc_Nface, field_type_scalar, &
                            fillValue=c1)
-      call ice_HaloUpdate (NLAT,             halo_info, &
-                           field_loc_Nface,  field_type_scalar, &
+      call ice_HaloUpdate (NLAT           , halo_info        , &
+                           field_loc_Nface, field_type_scalar, &
                            fillValue=c1)
-      call ice_HaloUpdate (ELON,             halo_info, &
-                           field_loc_Eface,  field_type_scalar, &
+      call ice_HaloUpdate (ELON           , halo_info        , &
+                           field_loc_Eface, field_type_scalar, &
                            fillValue=c1)
-      call ice_HaloUpdate (ELAT,             halo_info, &
-                           field_loc_Eface,  field_type_scalar, &
+      call ice_HaloUpdate (ELAT           , halo_info        , &
+                           field_loc_Eface, field_type_scalar, &
                            fillValue=c1)
       call ice_HaloExtrapolate(NLON, distrb_info, &
                                ew_boundary_type, ns_boundary_type)
@@ -4250,7 +4211,7 @@
       ! local variables
 
       integer (kind=int_kind) :: &
-         i, j, iblk, &
+         i, j, iblk,             &
          ilo,ihi,jlo,jhi      ! beginning and end of physical domain
 
       real (kind=dbl_kind) :: &
@@ -4279,7 +4240,7 @@
                         + mask1(i+1,j  ,iblk)*wght1(i+1,j  ,iblk)  &
                         + mask1(i  ,j+1,iblk)*wght1(i  ,j+1,iblk)  &
                         + mask1(i+1,j+1,iblk)*wght1(i+1,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                                 &
                   work2(i,j,iblk) = (mask1(i  ,j  ,iblk)*work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + mask1(i+1,j  ,iblk)*work1(i+1,j  ,iblk)*wght1(i+1,j  ,iblk)  &
                                    + mask1(i  ,j+1,iblk)*work1(i  ,j+1,iblk)*wght1(i  ,j+1,iblk)  &
@@ -4304,7 +4265,7 @@
                         + mask1(i-1,j  ,iblk)*wght1(i-1,j  ,iblk)  &
                         + mask1(i  ,j-1,iblk)*wght1(i  ,j-1,iblk)  &
                         + mask1(i-1,j-1,iblk)*wght1(i-1,j-1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                                 &
                   work2(i,j,iblk) = (mask1(i  ,j  ,iblk)*work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + mask1(i-1,j  ,iblk)*work1(i-1,j  ,iblk)*wght1(i-1,j  ,iblk)  &
                                    + mask1(i  ,j-1,iblk)*work1(i  ,j-1,iblk)*wght1(i  ,j-1,iblk)  &
@@ -4329,7 +4290,7 @@
                         + mask1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                         + mask1(i-1,j+1,iblk)*wght1(i-1,j+1,iblk)  &
                         + mask1(i  ,j+1,iblk)*wght1(i  ,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                                 &
                   work2(i,j,iblk) = (mask1(i-1,j  ,iblk)*work1(i-1,j  ,iblk)*wght1(i-1,j  ,iblk)  &
                                    + mask1(i  ,j  ,iblk)*work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + mask1(i-1,j+1,iblk)*work1(i-1,j+1,iblk)*wght1(i-1,j+1,iblk)  &
@@ -4354,7 +4315,7 @@
                         + mask1(i+1,j-1,iblk)*wght1(i+1,j-1,iblk)  &
                         + mask1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                         + mask1(i+1,j  ,iblk)*wght1(i+1,j  ,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                                 &
                   work2(i,j,iblk) = (mask1(i  ,j-1,iblk)*work1(i  ,j-1,iblk)*wght1(i  ,j-1,iblk)  &
                                    + mask1(i+1,j-1,iblk)*work1(i+1,j-1,iblk)*wght1(i+1,j-1,iblk)  &
                                    + mask1(i  ,j  ,iblk)*work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
@@ -4377,7 +4338,7 @@
                do i = ilo, ihi
                   wtmp = (mask1(i  ,j,iblk)*wght1(i  ,j,iblk)  &
                         + mask1(i+1,j,iblk)*wght1(i+1,j,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                           &
                   work2(i,j,iblk) = (mask1(i  ,j,iblk)*work1(i  ,j,iblk)*wght1(i  ,j,iblk)  &
                                    + mask1(i+1,j,iblk)*work1(i+1,j,iblk)*wght1(i+1,j,iblk)) &
                                    / wtmp
@@ -4398,7 +4359,7 @@
                do i = ilo, ihi
                   wtmp = (mask1(i-1,j,iblk)*wght1(i-1,j,iblk)  &
                         + mask1(i  ,j,iblk)*wght1(i  ,j,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                           &
                   work2(i,j,iblk) = (mask1(i-1,j,iblk)*work1(i-1,j,iblk)*wght1(i-1,j,iblk)  &
                                    + mask1(i  ,j,iblk)*work1(i  ,j,iblk)*wght1(i  ,j,iblk)) &
                                    / wtmp
@@ -4419,7 +4380,7 @@
                do i = ilo, ihi
                   wtmp = (mask1(i,j  ,iblk)*wght1(i,j  ,iblk)  &
                         + mask1(i,j+1,iblk)*wght1(i,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                           &
                   work2(i,j,iblk) = (mask1(i,j  ,iblk)*work1(i,j  ,iblk)*wght1(i,j  ,iblk)  &
                                    + mask1(i,j+1,iblk)*work1(i,j+1,iblk)*wght1(i,j+1,iblk)) &
                                    / wtmp
@@ -4440,7 +4401,7 @@
                do i = ilo, ihi
                   wtmp = (mask1(i,j-1,iblk)*wght1(i,j-1,iblk)  &
                         + mask1(i,j  ,iblk)*wght1(i,j  ,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                           &
                   work2(i,j,iblk) = (mask1(i,j-1,iblk)*work1(i,j-1,iblk)*wght1(i,j-1,iblk)  &
                                    + mask1(i,j  ,iblk)*work1(i,j  ,iblk)*wght1(i,j  ,iblk)) &
                                    / wtmp
@@ -4478,7 +4439,7 @@
       ! local variables
 
       integer (kind=int_kind) :: &
-         i, j, iblk, &
+         i, j, iblk,             &
          ilo,ihi,jlo,jhi      ! beginning and end of physical domain
 
       real (kind=dbl_kind) :: &
@@ -4507,7 +4468,7 @@
                         + wght1(i+1,j  ,iblk)  &
                         + wght1(i  ,j+1,iblk)  &
                         + wght1(i+1,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                             &
                   work2(i,j,iblk) = (work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + work1(i+1,j  ,iblk)*wght1(i+1,j  ,iblk)  &
                                    + work1(i  ,j+1,iblk)*wght1(i  ,j+1,iblk)  &
@@ -4532,7 +4493,7 @@
                         + wght1(i-1,j  ,iblk)  &
                         + wght1(i  ,j-1,iblk)  &
                         + wght1(i-1,j-1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                             &
                   work2(i,j,iblk) = (work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + work1(i-1,j  ,iblk)*wght1(i-1,j  ,iblk)  &
                                    + work1(i  ,j-1,iblk)*wght1(i  ,j-1,iblk)  &
@@ -4557,7 +4518,7 @@
                         + wght1(i  ,j  ,iblk)  &
                         + wght1(i-1,j+1,iblk)  &
                         + wght1(i  ,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                             &
                   work2(i,j,iblk) = (work1(i-1,j  ,iblk)*wght1(i-1,j  ,iblk)  &
                                    + work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + work1(i-1,j+1,iblk)*wght1(i-1,j+1,iblk)  &
@@ -4582,7 +4543,7 @@
                         + wght1(i+1,j-1,iblk)  &
                         + wght1(i  ,j  ,iblk)  &
                         + wght1(i+1,j  ,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                             &
                   work2(i,j,iblk) = (work1(i  ,j-1,iblk)*wght1(i  ,j-1,iblk)  &
                                    + work1(i+1,j-1,iblk)*wght1(i+1,j-1,iblk)  &
                                    + work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
@@ -4605,7 +4566,7 @@
                do i = ilo, ihi
                   wtmp = (wght1(i  ,j,iblk)  &
                         + wght1(i+1,j,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                         &
                   work2(i,j,iblk) = (work1(i  ,j,iblk)*wght1(i  ,j,iblk)  &
                                    + work1(i+1,j,iblk)*wght1(i+1,j,iblk)) &
                                    / wtmp
@@ -4626,7 +4587,7 @@
                do i = ilo, ihi
                   wtmp = (wght1(i-1,j,iblk)  &
                         + wght1(i  ,j,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                         &
                   work2(i,j,iblk) = (work1(i-1,j,iblk)*wght1(i-1,j,iblk)  &
                                    + work1(i  ,j,iblk)*wght1(i  ,j,iblk)) &
                                    / wtmp
@@ -4647,7 +4608,7 @@
                do i = ilo, ihi
                   wtmp = (wght1(i,j  ,iblk)  &
                         + wght1(i,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                         &
                   work2(i,j,iblk) = (work1(i,j  ,iblk)*wght1(i,j  ,iblk)  &
                                    + work1(i,j+1,iblk)*wght1(i,j+1,iblk)) &
                                    / wtmp
@@ -4668,7 +4629,7 @@
                do i = ilo, ihi
                   wtmp = (wght1(i,j-1,iblk)  &
                         + wght1(i,j  ,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                         &
                   work2(i,j,iblk) = (work1(i,j-1,iblk)*wght1(i,j-1,iblk)  &
                                    + work1(i,j  ,iblk)*wght1(i,j  ,iblk)) &
                                    / wtmp
@@ -4729,7 +4690,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p25 * &
+                  work2(i,j,iblk) = p25 *                                     &
                                     (work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + work1(i+1,j  ,iblk)*wght1(i+1,j  ,iblk)  &
                                    + work1(i  ,j+1,iblk)*wght1(i  ,j+1,iblk)  &
@@ -4750,7 +4711,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p25 *  &
+                  work2(i,j,iblk) = p25 *                                    &
                                    (work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                   + work1(i-1,j  ,iblk)*wght1(i-1,j  ,iblk)  &
                                   + work1(i  ,j-1,iblk)*wght1(i  ,j-1,iblk)  &
@@ -4771,7 +4732,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p25 * &
+                  work2(i,j,iblk) = p25 *                                     &
                                     (work1(i-1,j  ,iblk)*wght1(i-1,j  ,iblk)  &
                                    + work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
                                    + work1(i-1,j+1,iblk)*wght1(i-1,j+1,iblk)  &
@@ -4792,7 +4753,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p25 *  &
+                  work2(i,j,iblk) = p25 *                                    &
                                    (work1(i  ,j-1,iblk)*wght1(i  ,j-1,iblk)  &
                                   + work1(i+1,j-1,iblk)*wght1(i+1,j-1,iblk)  &
                                   + work1(i  ,j  ,iblk)*wght1(i  ,j  ,iblk)  &
@@ -4813,7 +4774,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p5 * &
+                  work2(i,j,iblk) = p5 *                                  &
                                     (work1(i  ,j,iblk)*wght1(i  ,j,iblk)  &
                                    + work1(i+1,j,iblk)*wght1(i+1,j,iblk)) &
                                    / wght2(i  ,j,iblk)
@@ -4832,7 +4793,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p5 * &
+                  work2(i,j,iblk) = p5 *                                  &
                                     (work1(i-1,j,iblk)*wght1(i-1,j,iblk)  &
                                    + work1(i  ,j,iblk)*wght1(i  ,j,iblk)) &
                                    / wght2(i  ,j,iblk)
@@ -4851,7 +4812,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p5 * &
+                  work2(i,j,iblk) = p5 *                                  &
                                     (work1(i,j  ,iblk)*wght1(i,j  ,iblk)  &
                                    + work1(i,j+1,iblk)*wght1(i,j+1,iblk)) &
                                    / wght2(i  ,j,iblk)
@@ -4870,7 +4831,7 @@
                jhi = this_block%jhi
                do j = jlo, jhi
                do i = ilo, ihi
-                  work2(i,j,iblk) = p5 * &
+                  work2(i,j,iblk) = p5 *                                  &
                                     (work1(i,j-1,iblk)*wght1(i,j-1,iblk)  &
                                    + work1(i,j  ,iblk)*wght1(i,j  ,iblk)) &
                                    / wght2(i  ,j,iblk)
@@ -4938,7 +4899,7 @@
                         + mask1a(i+1,j  ,iblk)*wght1a(i+1,j  ,iblk)  &
                         + mask1b(i  ,j  ,iblk)*wght1b(i  ,j  ,iblk)  &
                         + mask1b(i  ,j+1,iblk)*wght1b(i  ,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                                    &
                   work2(i,j,iblk) = (mask1a(i  ,j  ,iblk)*work1a(i  ,j  ,iblk)*wght1a(i  ,j  ,iblk)  &
                                    + mask1a(i+1,j  ,iblk)*work1a(i+1,j  ,iblk)*wght1a(i+1,j  ,iblk)  &
                                    + mask1b(i  ,j  ,iblk)*work1b(i  ,j  ,iblk)*wght1b(i  ,j  ,iblk)  &
@@ -4963,7 +4924,7 @@
                         + mask1a(i  ,j  ,iblk)*wght1a(i  ,j  ,iblk)  &
                         + mask1b(i-1,j  ,iblk)*wght1b(i-1,j  ,iblk)  &
                         + mask1b(i  ,j  ,iblk)*wght1b(i  ,j  ,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                                                    &
                   work2(i,j,iblk) = (mask1a(i  ,j-1,iblk)*work1a(i  ,j-1,iblk)*wght1a(i  ,j-1,iblk)  &
                                    + mask1a(i  ,j  ,iblk)*work1a(i  ,j  ,iblk)*wght1a(i  ,j  ,iblk)  &
                                    + mask1b(i-1,j  ,iblk)*work1b(i-1,j  ,iblk)*wght1b(i-1,j  ,iblk)  &
@@ -4988,7 +4949,7 @@
                         + wght1a(i+1,j  ,iblk)  &
                         + wght1b(i  ,j  ,iblk)  &
                         + wght1b(i  ,j+1,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                               &
                   work2(i,j,iblk) = (work1a(i  ,j  ,iblk)*wght1a(i  ,j  ,iblk)  &
                                    + work1a(i+1,j  ,iblk)*wght1a(i+1,j  ,iblk)  &
                                    + work1b(i  ,j  ,iblk)*wght1b(i  ,j  ,iblk)  &
@@ -5013,7 +4974,7 @@
                         + wght1a(i  ,j  ,iblk)  &
                         + wght1b(i-1,j  ,iblk)  &
                         + wght1b(i  ,j  ,iblk))
-                  if (wtmp /= c0) &
+                  if (wtmp /= c0)                                               &
                   work2(i,j,iblk) = (work1a(i  ,j-1,iblk)*wght1a(i  ,j-1,iblk)  &
                                    + work1a(i  ,j  ,iblk)*wght1a(i  ,j  ,iblk)  &
                                    + work1b(i-1,j  ,iblk)*wght1b(i-1,j  ,iblk)  &
@@ -5184,7 +5145,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       latu_bounds(2,:,:,:) = work1(:,:,:)
@@ -5201,7 +5162,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       latu_bounds(3,:,:,:) = work1(:,:,:)
@@ -5214,7 +5175,7 @@
                                     - work_g2(i,ny_global-2)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       latu_bounds(4,:,:,:) = work1(:,:,:)
@@ -5227,7 +5188,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lonu_bounds(2,:,:,:) = work1(:,:,:)
@@ -5244,7 +5205,7 @@
                                     - work_g2(nx_global-2,j)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lonu_bounds(3,:,:,:) = work1(:,:,:)
@@ -5257,7 +5218,7 @@
                                     - work_g2(i,ny_global-2)
          enddo
       endif
-      call scatter_global(work1, work_g2, &
+      call scatter_global(work1, work_g2,           &
                           master_task, distrb_info, &
                           field_loc_NEcorner, field_type_scalar)
       lonu_bounds(4,:,:,:) = work1(:,:,:)
@@ -5302,8 +5263,8 @@
       subroutine gridbox_edges
 
       integer (kind=int_kind) :: &
-         i,j,iblk,icorner,& ! index counters
-         ilo,ihi,jlo,jhi , &   ! beginning and end of physical domain
+         i,j,iblk,icorner, & ! index counters
+         ilo,ihi,jlo,jhi , & ! beginning and end of physical domain
          ierr
 
       real (kind=dbl_kind), dimension(:,:), allocatable :: &
@@ -5866,7 +5827,7 @@
          call icepack_warnings_flush(nu_diag)
       endif
       call ice_read_nc(fid_init,1,fieldname,bathymetry,diag, &
-                    field_loc=field_loc_center, &
+                    field_loc=field_loc_center,              &
                     field_type=field_type_scalar)
 
       call ice_close_nc(fid_init)
