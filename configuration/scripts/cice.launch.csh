@@ -270,7 +270,7 @@ EOFR
 else
 cat >> ${jobfile} << EOFR
 export LD_LIBRARY_PATH=/opt/cray/pe/netcdf-hdf5parallel/4.9.0.5/intel/2022.2/lib:$LD_LIBRARY_PATH
-aprun -n ${ntasks} -N ${taskpernodelimit} -d ${nthrds} ./cice >&! \$ICE_RUNLOG_FILE
+aprun -n ${ntasks} -N ${taskpernodelimit} -d ${nthrds} --cc depth ./cice >&! \$ICE_RUNLOG_FILE
 EOFR
 endif
 
