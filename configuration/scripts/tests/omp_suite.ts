@@ -84,6 +84,8 @@ smoke        gbox80   11x3        boxslotcyl,reprosum,run10day,gridcd
 
 smoke          gx3     4x2        diag1,reprosum,run10day,cmplogrest              smoke_gx3_8x4_diag1_reprosum_run10day
 smoke          gx3     4x1        diag1,reprosum,run10day,cmplogrest,thread       smoke_gx3_8x4_diag1_reprosum_run10day
+smoke          gx3     8x4        diag1,reprosum,run10day,ompscheds               smoke_gx3_8x4_diag1_reprosum_run10day
+smoke          gx3     8x4        diag1,reprosum,run10day,ompschedd1              smoke_gx3_8x4_diag1_reprosum_run10day
 smoke          gx3     8x1        alt01,reprosum,run10day,cmplogrest,thread       smoke_gx3_6x2_alt01_reprosum_run10day
 smoke          gx3     8x1        alt02,reprosum,run10day,cmplogrest,thread       smoke_gx3_8x2_alt02_reprosum_run10day
 smoke          gx3     8x1        alt03,reprosum,run10day,cmplogrest,thread       smoke_gx3_12x2_alt03_droundrobin_reprosum_run10day
