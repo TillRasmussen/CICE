@@ -988,17 +988,17 @@
         if (f_bgc_Sil(1:1) /= 'x') &
           call define_hist_field(n_bgc_Sil,"Sil","mmol/m^2",tstr2D, tcstr, &
              "Bulk skeletal nutrient (silicate)",                            &
-             "skelelal layer: bottom 3 cm", c1, c0,                &
+             "skeletal layer: bottom 3 cm", c1, c0,                &
              ns, f_bgc_Sil)
         if (f_bgc_hum(1:1) /= 'x') &
           call define_hist_field(n_bgc_hum,"hum","mmol/m^2",tstr2D, tcstr, &
              "Bulk skeletal humic material (carbon)",              &
-             "skelelal layer: bottom 3 cm", c1, c0,                &
+             "skeletal layer: bottom 3 cm", c1, c0,                &
              ns, f_bgc_hum)
         if (f_bgc_PON(1:1) /= 'x') &
           call define_hist_field(n_bgc_PON,"PON","mmol/m^2",tstr2D, tcstr, &
              "Bulk skeletal nutrient (silicate)",                            &
-             "skelelal layer: bottom 3 cm", c1, c0,                &
+             "skeletal layer: bottom 3 cm", c1, c0,                &
              ns, f_bgc_PON)
         if (f_bgc_DMSPp(1:1) /= 'x') &
           call define_hist_field(n_bgc_DMSPp,"DMSPp","mmol/m^2",tstr2D, tcstr, &
@@ -1606,7 +1606,7 @@
           enddo
         endif !f_Fedsnow
         if (f_Fepsnow (1:1) /= 'x') then
-          do n = 1, n_fed
+          do n = 1, n_fep
             write(nchar,'(i3.3)') n
             write(vname_in,'(a,a)') 'pFe_snow', trim(nchar)
             call define_hist_field(n_Fepsnow (n,:),vname_in,"umol/m^2",tstr2D, tcstr, &
@@ -2047,7 +2047,7 @@
             call accum_hist_field_2D_slotin(n_isosno(n,:), iblk, &
                                trcr_slot(s1:s2,nt_isosno+n-1)/rhos, a2D)
             call accum_hist_field_2D_slotin(n_isoice(n,:), iblk, &
-                               trcr_slot(s1:s2,nt_isoice+n-1)/rhos, a2D)
+                               trcr_slot(s1:s2,nt_isoice+n-1)/rhoi, a2D)
          enddo
       endif
 
@@ -2721,19 +2721,19 @@
       if (f_iDi   (1:1) /= 'x') then
          workz(:,:,:) = c0
          do n = 1, ncat_hist
-            do k = 1,nzblyr-1
-              do is = 1, dynCntA(iblk)
-                 ms = dynOff(iblk) + is
-                 if (skipPhys(ms)) cycle
-                 ij = dynIJ(ms)
-                 j  = (ij-1)/nx_block + 1
-                 i  = ij - (j-1)*nx_block
-                if (aicen_slot(ms,n) > c0) then
-                   workz(i,j,k) = workz(i,j,k) + iDi(i,j,k,n,iblk)*vicen_slot(ms,n)**2/aicen_slot(ms,n)
-                   workz(i,j,nzblyr)   = workz(i,j,nzblyr-1)
-                endif
-              enddo    ! is
-            enddo    ! k
+               do is = 1, dynCntA(iblk)
+                  ms = dynOff(iblk) + is
+                  if (skipPhys(ms)) cycle
+                  ij = dynIJ(ms)
+                  j  = (ij-1)/nx_block + 1
+                  i  = ij - (j-1)*nx_block
+                  if (aicen_slot(ms,n) > c0) then
+                     workz(i,j,1:nblyr+1) = workz(i,j,1:nblyr+1) + iDi(i,j,1:nblyr+1,n,iblk) &
+                                           *vicen_slot(ms,n)**2/aicen_slot(ms,n)
+                     workz(i,j,nzblyr) = workz(i,j,nzblyr) + iDi(i,j,nblyr+1,n,iblk) &
+                                        *vicen_slot(ms,n)**2/aicen_slot(ms,n)
+                  endif
+               enddo    ! is
           enddo      ! n
           call accum_hist_field(n_iDi-n3Dzcum, iblk, nzblyr, &
                                   workz(:,:,1:nzblyr), a3Db)
@@ -2742,21 +2742,19 @@
       if (f_iki   (1:1) /= 'x') then
          workz(:,:,:) = c0
          do n = 1, ncat_hist
-            do k = 1,nzblyr-1
-            do is = 1, dynCntA(iblk)
-               ms = dynOff(iblk) + is
-               if (skipPhys(ms)) cycle
-               ij = dynIJ(ms)
-               j  = (ij-1)/nx_block + 1
-               i  = ij - (j-1)*nx_block
-                if (aicen_slot(ms,n) > c0) then
-                   workz(i,j,k) = workz(i,j,k) + iki(i,j,k,n,iblk)*&
-                       aicen_slot(ms,n)
+               do is = 1, dynCntA(iblk)
+                  ms = dynOff(iblk) + is
+                  if (skipPhys(ms)) cycle
+                  ij = dynIJ(ms)
+                  j  = (ij-1)/nx_block + 1
+                  i  = ij - (j-1)*nx_block
+                   if (aicen_slot(ms,n) > c0) then
+                      workz(i,j,1:nblyr+1) = workz(i,j,1:nblyr+1) + iki(i,j,1:nblyr+1,n,iblk)*&
+                          aicen_slot(ms,n)
                    workz(i,j,nzblyr)   = workz(i,j,nzblyr) + iki(i,j,nblyr+1,n,iblk)*&
                        aicen_slot(ms,n)
                 endif
-            enddo    ! is
-            enddo    ! k
+               enddo    ! is
          enddo       ! n
          call accum_hist_field(n_iki-n3Dzcum, iblk, nzblyr,  &
                                   workz(:,:,1:nzblyr), a3Db)
@@ -3483,7 +3481,7 @@
                 ns, f_bgc_Sil_cat1)
 
        if (f_bgc_hum_cat1(1:1) /= 'x') &
-            call define_hist_field(n_bgc_hum,"bgc_hum_cat1","mmol/m^3",tstr3Da, tcstr, &
+            call define_hist_field(n_bgc_hum_cat1,"bgc_hum_cat1","mmol/m^3",tstr3Da, tcstr, &
                 "bulk humic (carbon) material in cat 1", "snow+bio grid", c1, c0, &
                 ns, f_bgc_hum_cat1)
 

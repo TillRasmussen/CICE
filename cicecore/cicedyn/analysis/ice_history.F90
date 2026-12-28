@@ -1708,13 +1708,13 @@
 
          call define_hist_field(n_siflcondbot,"siflcondbot","W/m2",tstr2D, tcstr,               &
              "net conductive heat flux in sea-ice at the base",                                 &
-             "conductive heat flux from the centre of the lowermost vertical sea-ice grid box", &
+             "conductive heat flux from the centre of the lowermost vertical sea-ice grid box, positive down", &
              c1, c0,                                                                            &
              ns1, f_siflcondbot, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_siflcondtop,"siflcondtop","W/m2",tstr2D, tcstr,               &
              "net conductive heat flux in sea-ice at the surface",                              &
-             "conductive heat flux from the centre of the uppermost vertical sea-ice grid box", &
+             "conductive heat flux from the centre of the uppermost vertical sea-ice grid box, positive down", &
              c1, c0,                                                                            &
              ns1, f_siflcondtop, avg_ice_present='init', mask_ice_free_points=.true.)
 
@@ -1731,85 +1731,85 @@
 
          call define_hist_field(n_sifllattop,"sifllattop","W/m2",tstr2D, tcstr, &
              "net latent heat flux over sea ice",                               &
-             "positive downward", c1, c0,                                       &
+             "positive down", c1, c0,                                       &
              ns1, f_sifllattop, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_sifllwdtop,"sifllwdtop","W/m2",tstr2D, tcstr,       &
              "downwelling longwave flux over sea ice",                                &
-             "downwelling longwave flux from the atmosphere to the sea-ice surface ", &
+             "downwelling longwave flux from the atmosphere to the sea-ice surface, positive down", &
              c1, c0,                                                                  &
              ns1, f_sifllwdtop, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_sifllwutop,"sifllwutop","W/m2",tstr2D, tcstr, &
              "upwelling longwave flux over sea ice",                            &
-             "upward longwave flux from the sea-ice surface to the atmosphere", &
+             "upward longwave flux from the sea-ice surface to the atmosphere, positive up", &
              c1, c0,                                                            &
              ns1, f_sifllwutop, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_siflsaltbot,"siflsaltbot","kg m-2 s-1",tstr2D, tcstr, &
              "salt flux from sea ice",                                                  &
-             "total flux of salt between ocean and sea ice", c1, c0,                    &
+             "total flux of salt between ocean and sea ice, positive down", c1, c0,     &
              ns1, f_siflsaltbot, avg_ice_present='final', mask_ice_free_points=.true.)
 
          call define_hist_field(n_siflsensbot,"siflsensbot","W/m2",tstr2D, tcstr, &
-             "net upward sensible heat flux under sea ice",                       &
-             "net sensible heat flux under sea ice from or to the ocean", c1, c0, &
+             "net sensible heat flux under sea ice",                              &
+             "net sensible heat flux under sea ice from or to the ocean, positive down", c1, c0, &
              ns1, f_siflsensbot, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_siflsenstop,"siflsenstop","W/m2",tstr2D, tcstr, &
              "net downward sensible heat flux over sea ice",                      &
-             "positive downward", c1, c0,                                         &
+             "positive down", c1, c0,                                             &
              ns1, f_siflsenstop, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_siflswdbot,"siflswdbot","W/m2",tstr2D, tcstr, &
              "downwelling shortwave flux underneath sea ice",                   &
-             "amount of shortwave radiation that penetrates the sea ice",       &
+             "amount of shortwave radiation that penetrates the sea ice, positive down", &
              c1, c0,                                                            &
              ns1, f_siflswdbot, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_siflswdtop,"siflswdtop","W/m2",tstr2D, tcstr,       &
              "downwelling shortwave flux over sea ice",                               &
-             "downwelling shortwave flux from the atmosphere to the sea-ice surface", &
+             "downwelling shortwave flux from the atmosphere to the sea-ice surface, positive down", &
              c1, c0,                                                                  &
              ns1, f_siflswdtop, avg_ice_present='init', mask_ice_free_points=.true.)
 
          call define_hist_field(n_siflswutop,"siflswutop","W/m2",tstr2D, tcstr,  &
              "upwelling shortwave flux over sea ice",                            &
-             "upward shortwave flux from the sea-ice surface to the atmosphere", &
+             "upward shortwave flux from the sea-ice surface to the atmosphere, positive up", &
              c1, c0,                                                             &
              ns1, f_siflswutop, avg_ice_present='init', mask_ice_free_points=.true.)
 
-         call define_hist_field(n_siforcecoriolx,"siforcecoriolx","N m-2",tstr2D, tcstr, &
+         call define_hist_field(n_siforcecoriolx,"siforcecoriolx","N m-2",ustr2D, ucstr, &
              "coriolis force term in force balance (x-component)",                       &
              "x-component of the force on sea ice caused by the Coriolis force",         &
              c1, c0,                                                                     &
              ns1, f_siforcecoriolx, avg_ice_present='final', mask_ice_free_points=.true.)
 
-         call define_hist_field(n_siforcecorioly,"siforcecorioly","N m-2",tstr2D, tcstr, &
+         call define_hist_field(n_siforcecorioly,"siforcecorioly","N m-2",ustr2D, ucstr, &
              "coriolis force term in force balance (y-component)",                       &
              "y-component of the force on sea ice caused by the Coriolis force",         &
              c1, c0,                                                                     &
              ns1, f_siforcecorioly, avg_ice_present='final', mask_ice_free_points=.true.)
 
-         call define_hist_field(n_siforceintstrx,"siforceintstrx","N m-2",tstr2D, tcstr,            &
+         call define_hist_field(n_siforceintstrx,"siforceintstrx","N m-2",ustr2D, ucstr,            &
              "internal stress force term in force balance (x-component)",                           &
              "x-component of the force on sea ice caused by internal stress (divergence of sigma)", &
              c1, c0,                                                             &
              ns1, f_siforceintstrx, avg_ice_present='final', mask_ice_free_points=.true.)
 
-         call define_hist_field(n_siforceintstry,"siforceintstry","N m-2",tstr2D, tcstr,            &
+         call define_hist_field(n_siforceintstry,"siforceintstry","N m-2",ustr2D, ucstr,            &
              "internal stress force term in force balance (y-component)",                           &
              "y-component of the force on sea ice caused by internal stress (divergence of sigma)", &
              c1, c0,                                                             &
              ns1, f_siforceintstry, avg_ice_present='final', mask_ice_free_points=.true.)
 
-         call define_hist_field(n_siforcetiltx,"siforcetiltx","N m-2",tstr2D, tcstr, &
+         call define_hist_field(n_siforcetiltx,"siforcetiltx","N m-2",ustr2D, ucstr, &
              "sea-surface tilt term in force balance (x-component)",                 &
              "x-component of the force on sea ice caused by sea-surface tilt",       &
              c1, c0,                                                                 &
              ns1, f_siforcetiltx, avg_ice_present='init', mask_ice_free_points=.true.)
 
-         call define_hist_field(n_siforcetilty,"siforcetilty","N m-2",tstr2D, tcstr, &
+         call define_hist_field(n_siforcetilty,"siforcetilty","N m-2",ustr2D, ucstr, &
              "sea surface tilt term in force balance (y-component)",                 &
              "y-component of the force on sea ice caused by sea-surface tilt",       &
              c1, c0,                                                                 &
@@ -1844,24 +1844,24 @@
 
          call define_hist_field(n_sistrxdtop,"sistrxdtop","N m-2",ustr2D, ucstr, &
              "x-component of atmospheric stress on sea ice",                     &
-             "x-component of the atmospheric stress on the surface of sea ice",  &
+             "x-component of the atmospheric stress on the surface of sea ice, positive down",  &
              c1, c0,                                                             &
              ns1, f_sistrxdtop, avg_ice_present='final', mask_ice_free_points=.true.)
 
          call define_hist_field(n_sistrydtop,"sistrydtop","N m-2",ustr2D, ucstr, &
              "y-component of atmospheric stress on sea ice",                     &
-             "y-component of the atmospheric stress on the surface of sea ice",  &
+             "y-component of the atmospheric stress on the surface of sea ice, positive down",  &
              c1, c0,                                                             &
              ns1, f_sistrydtop, avg_ice_present='final', mask_ice_free_points=.true.)
 
          call define_hist_field(n_sistrxubot,"sistrxubot","N m-2",ustr2D, ucstr, &
              "x-component of ocean stress on sea ice",                           &
-             "x-component of the ocean stress on the sea ice bottom ", c1, c0,   &
+             "x-component of the ocean stress on the sea ice bottom, positive up", c1, c0,   &
              ns1, f_sistrxubot, avg_ice_present='final', mask_ice_free_points=.true.)
 
          call define_hist_field(n_sistryubot,"sistryubot","N m-2",ustr2D, ucstr, &
              "y-component of ocean stress on sea ice",                           &
-             "y-component of the ocean stress on the sea ice bottom ", c1, c0,   &
+             "y-component of the ocean stress on the sea ice bottom, positive up", c1, c0,   &
              ns1, f_sistryubot, avg_ice_present='final', mask_ice_free_points=.true.)
 
          call define_hist_field(n_sitempbot,"sitempbot","K",tstr2D, tcstr, &
@@ -1923,7 +1923,7 @@
 
          call define_hist_field(n_sidmassevapsubl,"sidmassevapsubl","kg m-2 s-1",tstr2D, tcstr, &
              "sea-ice mass change through evaporation and sublimation",                         &
-             "rate of change of sea-ice mass through evaporation and sublimation",              &
+             "rate of change of sea-ice mass through evaporation and sublimation, positive up", &
              c1, c0,                                                                            &
              ns1, f_sidmassevapsubl, avg_ice_present='none', mask_ice_free_points=.false.)
 
@@ -1966,13 +1966,13 @@
              c1, c0,                                                                &
              ns1, f_sidmassth, avg_ice_present='none', mask_ice_free_points=.false.)
 
-         call define_hist_field(n_sidmasstranx,"sidmasstranx","kg/s",ustr2D, ucstr,         &
+         call define_hist_field(n_sidmasstranx,"sidmasstranx","kg/s",estr2D, ecstr,         &
              "x-component of sea-ice mass transport",                                       &
              "x-component of the sea-ice drift-induced transport of snow and sea ice mass", &
              c1, c0,                                                                        &
              ns1, f_sidmasstranx, avg_ice_present='none', mask_ice_free_points=.false.)
 
-         call define_hist_field(n_sidmasstrany,"sidmasstrany","kg/s",ustr2D, ucstr,         &
+         call define_hist_field(n_sidmasstrany,"sidmasstrany","kg/s",nstr2D, ncstr,         &
              "y-component of sea-ice mass transport",                                       &
              "y-component of the sea-ice drift-induced transport of snow and sea ice mass", &
              c1, c0,                                                                        &
@@ -2022,7 +2022,7 @@
 
          call define_hist_field(n_sisndmasssubl,"sisndmasssubl","kg m-2 s-1",tstr2D, tcstr, &
              "snow mass rate of change through evaporation or sublimation",                 &
-             "none", c1, c0,                                                                &
+             "positive up", c1, c0,                                                         &
              ns1, f_sisndmasssubl, avg_ice_present='none', mask_ice_free_points=.false.)
 
          call define_hist_field(n_sisnhc,"sisnhc","J m-2",tstr2D, tcstr, &
@@ -2049,12 +2049,12 @@
 
          ! CMIP 2D instantaneous fields
 
-         call define_hist_field(n_sidivvel,"sidivvel","s-1",ustr2D, ucstr, &
+         call define_hist_field(n_sidivvel,"sidivvel","s-1",tstr2D, tcstr, &
              "divergence of the sea-ice velocity field",                   &
              "sidivvel is instantaneous", c1, c0,                          &
              ns1, f_sidivvel, avg_ice_present='none', mask_ice_free_points=.false.)
 
-         call define_hist_field(n_sishearvel,"sishearvel","s-1",ustr2D, ucstr, &
+         call define_hist_field(n_sishearvel,"sishearvel","s-1",tstr2D, tcstr, &
              "maximum shear of the sea-ice velocity field",                    &
              "sishearvel is instantaneous", c1, c0,                            &
              ns1, f_sishearvel, avg_ice_present='none', mask_ice_free_points=.false.)
@@ -2527,7 +2527,7 @@
 
       real (kind=dbl_kind) :: awtvdr, awtidr, awtvdf, awtidf, puny, secday, rad_to_deg
       real (kind=dbl_kind) :: Tffresh, rhoi, rhos, rhow, ice_ref_salinity
-      real (kind=dbl_kind) :: dfresh, dfsalt, sicen
+      real (kind=dbl_kind) :: dfresh, dfsalt
       logical (kind=log_kind) :: formdrag, skl_bgc
       logical (kind=log_kind) :: tr_pond, tr_aero, tr_brine, tr_snow, tr_pond_topo
       integer (kind=int_kind) :: ktherm
@@ -2633,7 +2633,7 @@
 
 #ifndef __INTEL_LLVM_COMPILER
       !$OMP PARALLEL DO PRIVATE(iblk,i,j,is,ij,ms,msh,ilo,ihi,jlo,jhi,this_block, &
-      !$OMP             k,n,qn,ns,sn,rho_ocn,rho_ice,sal_ice,dfresh,dfsalt,sicen, &
+      !$OMP             k,n,qn,ns,sn,rho_ocn,rho_ice,sal_ice,dfresh,dfsalt, &
       !$OMP             worka,workas,workb,Tinz4d,Sinz4d,Tsnz4d)
 #endif
 
@@ -2678,9 +2678,10 @@
            worka(:,:) = c0
            do j = jlo, jhi
            do i = ilo, ihi
-              if (abs(uvel((j-1)*nx_block+i,iblk)) > puny .or. abs(vvel((j-1)*nx_block+i,iblk)) > puny) &
+              if (abs(uvel((j-1)*nx_block+i,iblk)) > puny .or. abs(vvel((j-1)*nx_block+i,iblk)) > puny) then
                  worka(i,j) = atan2(uvel((j-1)*nx_block+i,iblk),vvel((j-1)*nx_block+i,iblk))*rad_to_deg
                  worka(i,j) = worka(i,j) + c180
+              endif
            enddo
            enddo
            call accum_hist_field(n_icedir, iblk, worka(:,:), a2D)
@@ -3188,13 +3189,17 @@
          endif
 
          if (f_simass(1:1) /= 'x') then
-           call accum_hist_field_2D_aiflux(n_simass, iblk, rho_ice(:,:), &
-                 vice_slot(dynOff(iblk)+1:dynOff(iblk)+dynCntA(iblk)), a2D)
+           call accum_hist_field_2D_slotin(n_simass, iblk, &
+                 rhoi*vice_slot(dynOff(iblk)+1:dynOff(iblk)+dynCntA(iblk)), a2D)
          endif
 
          if (f_sisaltmass(1:1) /= 'x') then
-           worka(:,:) = rho_ice(:,:)*sal_ice(:,:)
-          call accum_hist_field_2D_aiflux(n_sisaltmass, iblk, worka(:,:), &
+           if (ktherm == 2 .and. trim(saltflux_option) == 'prognostic') then
+              worka(:,:) = rhoi*p001*sal_ice(:,:)
+           else
+              worka(:,:) = rhoi*p001*ice_ref_salinity
+           endif
+           call accum_hist_field_2D_aiflux(n_sisaltmass, iblk, worka(:,:), &
                  vice_slot(dynOff(iblk)+1:dynOff(iblk)+dynCntA(iblk)), a2D)
          endif
 
@@ -3330,7 +3335,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              worka(i,j) = (rho_ice(i,j)*p5*(vice_slot(NbrE_Task(msh))+vice_slot(msh))*dyU((j-1)*nx_block+i,iblk) &
+              worka(i,j) = (rhoi*p5*(vice_slot(NbrE_Task(msh))+vice_slot(msh))*dyU((j-1)*nx_block+i,iblk) &
                          + rhos*p5*(vsno_slot(NbrE_Task(msh))+vsno_slot(msh))*dyU((j-1)*nx_block+i,iblk)) &
                          *  p5*(uvel_slot(NbrS_Task(msh))+uvel_slot(msh))
            enddo
@@ -3348,7 +3353,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              worka(i,j) = (rho_ice(i,j)*p5*(vice_slot(NbrN_Task(msh))+vice_slot(msh))*dxU((j-1)*nx_block+i,iblk) &
+              worka(i,j) = (rhoi*p5*(vice_slot(NbrN_Task(msh))+vice_slot(msh))*dxU((j-1)*nx_block+i,iblk) &
                          + rhos*p5*(vsno_slot(NbrN_Task(msh))+vsno_slot(msh))*dxU((j-1)*nx_block+i,iblk)) &
                          *  p5*(vvel_slot(NbrW_Task(msh))+vvel_slot(msh))
            enddo
@@ -3459,7 +3464,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = rho_ice(i,j)*dvidtt(i,j,iblk)
+              workas(is) = rhoi*dvidtt(i,j,iblk)
            enddo
            call accum_hist_field_2D_slotin(n_sidmassth, iblk, workas, a2D)
          endif
@@ -3475,7 +3480,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = rho_ice(i,j)*dvidtd(i,j,iblk)
+              workas(is) = rhoi*dvidtd(i,j,iblk)
            enddo
            call accum_hist_field_2D_slotin(n_sidmassdyn, iblk, workas, a2D)
          endif
@@ -3491,7 +3496,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = rho_ice(i,j)*frazil(i,j,iblk)/dt
+              workas(is) = rhoi*frazil(i,j,iblk)/dt
            enddo
            call accum_hist_field_2D_slotin(n_sidmassgrowthwat, iblk, workas, a2D)
          endif
@@ -3507,7 +3512,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = rho_ice(i,j)*congel(i,j,iblk)/dt
+              workas(is) = rhoi*congel(i,j,iblk)/dt
            enddo
            call accum_hist_field_2D_slotin(n_sidmassgrowthbot, iblk, workas, a2D)
          endif
@@ -3523,7 +3528,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = rho_ice(i,j)*snoice(i,j,iblk)/dt
+              workas(is) = rhoi*snoice(i,j,iblk)/dt
            enddo
            call accum_hist_field_2D_slotin(n_sidmassgrowthsi, iblk, workas, a2D)
          endif
@@ -3555,7 +3560,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = rho_ice(i,j)*evapi(i,j,iblk)
+              workas(is) = -evapi(i,j,iblk)
            enddo
            call accum_hist_field_2D_slotin(n_sidmassevapsubl, iblk, workas, a2D)
          endif
@@ -3571,7 +3576,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = -rho_ice(i,j)*meltt(i,j,iblk)/dt
+              workas(is) = -rhoi*meltt(i,j,iblk)/dt
            enddo
            call accum_hist_field_2D_slotin(n_sidmassmelttop, iblk, workas, a2D)
          endif
@@ -3587,7 +3592,7 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = -rho_ice(i,j)*meltb(i,j,iblk)/dt
+              workas(is) = -rhoi*meltb(i,j,iblk)/dt
            enddo
            call accum_hist_field_2D_slotin(n_sidmassmeltbot, iblk, workas, a2D)
          endif
@@ -3603,13 +3608,13 @@
               ij = dynIJ(msh)
               j  = (ij-1)/nx_block + 1
               i  = ij - (j-1)*nx_block
-              workas(is) = -rho_ice(i,j)*meltl(i,j,iblk)/dt
+              workas(is) = -rhoi*meltl(i,j,iblk)/dt
            enddo
            call accum_hist_field_2D_slotin(n_sidmassmeltlat, iblk, workas, a2D)
          endif
 
          if (f_sisndmasssubl(1:1) /= 'x') then
-           call accum_hist_field(n_sisndmasssubl, iblk, evaps(:,:,iblk), a2D)
+           call accum_hist_field(n_sisndmasssubl, iblk, -evaps(:,:,iblk), a2D)
          endif
 
          if (f_sisndmasssnf(1:1) /= 'x') then
@@ -3771,6 +3776,7 @@
               i  = ij - (j-1)*nx_block
               if (aice_slot(msh) > puny) then
 !                Add in frazil flux
+                 dfresh = c0
                  if (.not. update_ocn_f) then
                     if ( ktherm == 2 .and. cpl_frazil == 'fresh_ice_correction') then
                        dfresh = -rhoi*(frazil(i,j,iblk)-frazil_diag(i,j,iblk))/dt
@@ -3778,13 +3784,8 @@
                        dfresh = -rhoi*frazil(i,j,iblk)/dt
                     endif
                  endif
-                 if (saltflux_option == 'prognostic') then
-                    sicen = c0
-                    do k = 1, nzilyr
-                       sicen = sicen + trcr_slot(msh,nt_sice+k-1)*vice_slot(msh) &
-                                     / real(nzilyr,kind=dbl_kind)
-                    enddo
-                    dfsalt = sicen*p001*dfresh
+                 if (ktherm == 2 .and. trim(saltflux_option) == 'prognostic') then
+                    dfsalt = sal_ice(i,j)*p001*dfresh
                  else
                     dfsalt = ice_ref_salinity*p001*dfresh
                  endif
@@ -3804,6 +3805,7 @@
               i  = ij - (j-1)*nx_block
               if (aice_slot(msh) > puny) then
 !                Add in frazil flux
+                 dfresh = c0
                  if (.not. update_ocn_f) then
                     if ( ktherm == 2 .and. cpl_frazil == 'fresh_ice_correction') then
                        dfresh = -rhoi*(frazil(i,j,iblk)-frazil_diag(i,j,iblk))/dt
@@ -3950,9 +3952,6 @@
          if (f_vsnon   (1:1) /= 'x') &
              call accum_hist_field(n_vsnon-n2D, iblk, ncat_hist, &
                                    vsnon_slot(dynOff(iblk)+1:dynOff(iblk)+dynCntA(iblk),1:ncat_hist), a3Dc)
-         if (f_snowfracn(1:1) /= 'x') &
-             call accum_hist_field(n_snowfracn-n2D, iblk, ncat_hist, &
-                                   snowfracn(:,:,1:ncat_hist,iblk), a3Dc)
          if (f_snowfracn(1:1) /= 'x') &
              call accum_hist_field(n_snowfracn-n2D, iblk, ncat_hist, &
                                    snowfracn(:,:,1:ncat_hist,iblk), a3Dc)
