@@ -1,0 +1,81 @@
+#==============================================================================
+# Makefile macros for CICE 6 on Betzy, Intel ifx, NERSC coupled build.
+#
+# For combination 3: HYCOM 2.3 + CICE 6 + NUOPC coupler.
+#
+# Lives on branch CICE6_NERSC, off clean CICE 6.6.3 (650d5e01).
+# Pair: env.betzy_ifx in this directory. Use with
+#     ./cice.setup -m betzy -e ifx ...
+#
+# Started as a copy of Macros.betzy_intel in this same directory. The
+# compilers and flags are deliberately identical to it, and to HYCOM's
+# hycom/RELO/config/Linux.betzy.ifx_nuopc_mpi in NERSC-HYCOM-CICE. All
+# parts of combination 3 must be one toolchain, or the link fails on
+# mismatched module files or MPI symbols. When CICE is updated, diff
+# this against Macros.betzy_intel again.
+#
+# Keep changes on this branch few and general, so that they can be
+# offered to the CICE Consortium.
+#==============================================================================
+
+CPP        :=
+CPPDEFS    := -DFORTRANUNDERSCORE ${ICE_CPPDEFS}
+CFLAGS     := -c -O2 -fp-model precise -xHost
+
+FIXEDFLAGS := -132
+FREEFLAGS  := -FR
+
+# --- Must stay equal to FCFFLAGS in the HYCOM config, apart from -r8.
+# --- CICE must NOT be built with -r8: it sets its own kinds in
+# --- ice_kinds_mod, and -r8 would silently change them.
+FFLAGS     := -fp-model precise -convert big_endian -assume byterecl -ftz \
+              -traceback -align array64byte -xHost
+FFLAGS_NOOPT:= -O0
+
+ifeq ($(ICE_BLDDEBUG), true)
+  FFLAGS   += -O0 -g -check bounds -check pointers -fpe0 \
+              -check noarg_temp_created -link_mpi=dbg
+else
+  FFLAGS   += -O2
+endif
+
+SCC   := icx
+SFC   := ifx
+MPICC := mpiicx
+MPIFC := mpiifx
+
+ifeq ($(ICE_COMMDIR), mpi)
+  FC := $(MPIFC)
+  CC := $(MPICC)
+else
+  FC := $(SFC)
+  CC := $(SCC)
+endif
+LD := $(FC)
+
+#--- NetCDF ---
+# --- Same module as HYCOM uses: netCDF-Fortran/4.6.2-iimpi-2025b
+NETCDF_PATH := $(NETCDF_FORTRAN_ROOT)
+ifeq ($(NETCDF_PATH),)
+  NETCDF_PATH := /cluster/software/netCDF-Fortran/4.6.2-iimpi-2025b
+endif
+
+INC_NETCDF := $(NETCDF_PATH)/include
+LIB_NETCDF := $(NETCDF_PATH)/lib
+
+INCLDIR := $(INCLDIR) -I$(INC_NETCDF)
+SLIBS   := -L$(LIB_NETCDF) -lnetcdff -lnetcdf
+
+ifeq ($(IO_TYPE), netcdf)
+   CPPDEFS := $(CPPDEFS) -Dncdf
+endif
+ifeq ($(IO_TYPE), netcdf_bin)
+   CPPDEFS := $(CPPDEFS) -Dncdf
+endif
+
+# --- OpenMP. Must match HYCOM and the coupler: all threaded, or none.
+ifeq ($(ICE_THREADED), true)
+   LDFLAGS += -qopenmp
+   CFLAGS  += -qopenmp
+   FFLAGS  += -qopenmp
+endif
