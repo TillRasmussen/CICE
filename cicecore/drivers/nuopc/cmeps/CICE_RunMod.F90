@@ -137,7 +137,7 @@
           biogeochemistry, step_prep, step_dyn_wave, step_snow
       use ice_timers, only: ice_timer_start, ice_timer_stop, &
           timer_diags, timer_column, timer_thermo, timer_bound, &
-          timer_hist, timer_readwrite
+          timer_hist, timer_readwrite, timer_fsd
       use ice_communicate, only: MPI_COMM_ICE, my_task, master_task
       use ice_prescribed_mod
 
@@ -268,11 +268,16 @@
          ! wave fracture of the floe size distribution
          ! note this is called outside of the dynamics subcycling loop
          if (tr_fsd .and. wave_spec) then
+            ! node timers: start outside the region, not once per thread
+            call ice_timer_start(timer_column)
+            call ice_timer_start(timer_fsd)
             !$OMP PARALLEL DO PRIVATE(iblk) SCHEDULE(runtime)
             do iblk = 1, nblocks
                call step_dyn_wave(dt, iblk)
             enddo
             !$OMP END PARALLEL DO
+            call ice_timer_stop(timer_fsd)
+            call ice_timer_stop(timer_column)
          endif
 
          do k = 1, ndtd

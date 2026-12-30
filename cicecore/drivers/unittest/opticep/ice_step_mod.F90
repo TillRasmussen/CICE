@@ -1098,8 +1098,6 @@
           d_afsd_wave, wavefreq, dwavefreq
       use ice_domain_size, only: nfreq
       use ice_state, only: trcrn, aicen, aice, vice
-      use ice_timers, only: ice_timer_start, ice_timer_stop, timer_column, &
-          timer_fsd
 
       real (kind=dbl_kind), intent(in) :: &
          dt      ! time step
@@ -1115,8 +1113,6 @@
 
       character(len=*), parameter :: subname = '(step_dyn_wave)'
 
-      call ice_timer_start(timer_column)
-      call ice_timer_start(timer_fsd)
 
       call icepack_warnings_flush(nu_diag)
       if (icepack_warnings_aborted()) call abort_ice(error_message=subname, &
@@ -1159,8 +1155,6 @@
       if (icepack_warnings_aborted()) call abort_ice(error_message=subname, &
          file=__FILE__, line=__LINE__)
 
-      call ice_timer_stop(timer_fsd)
-      call ice_timer_stop(timer_column)
 
       end subroutine step_dyn_wave
 

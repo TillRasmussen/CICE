@@ -1093,8 +1093,6 @@
       use ice_calendar, only: istep1, dt_wavefracture
       use ice_domain_size, only: nfreq
       use ice_state, only: trcrn, aicen, aice, vice
-      use ice_timers, only: ice_timer_start, ice_timer_stop, timer_column, &
-          timer_fsd
 
       real (kind=dbl_kind), intent(in) :: &
          dt      ! time step
@@ -1133,7 +1131,7 @@
       if (dt_wavefracture == c0) then
          if (wavefrac_interval <= c0) then
             ! no wave record reached: no change to the FSD this timestep
-            d_afsd_wave(:,:,:,:) = c0
+            d_afsd_wave(:,:,:,iblk) = c0
             return
          endif
          dt_wave = wavefrac_interval
@@ -1143,7 +1141,7 @@
          if (nstep_wave > 1) then
             if (mod(istep1, nstep_wave) /= 0) then
                ! not a fracture step: no change to the FSD this timestep
-               d_afsd_wave(:,:,:,:) = c0
+               d_afsd_wave(:,:,:,iblk) = c0
                return
             endif
          endif
@@ -1151,8 +1149,6 @@
          dt_wave = real(nstep_wave, dbl_kind) * dt
       endif
 
-      call ice_timer_start(timer_column)
-      call ice_timer_start(timer_fsd)
 
       call icepack_warnings_flush(nu_diag)
       if (icepack_warnings_aborted()) call abort_ice(error_message=subname, &
@@ -1195,8 +1191,6 @@
       if (icepack_warnings_aborted()) call abort_ice(error_message=subname, &
          file=__FILE__, line=__LINE__)
 
-      call ice_timer_stop(timer_fsd)
-      call ice_timer_stop(timer_column)
 
       end subroutine step_dyn_wave
 
