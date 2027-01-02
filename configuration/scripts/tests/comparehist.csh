@@ -71,16 +71,6 @@ if ( "${h5diff}" == "" ) then
   endif
 endif
 
-# Abort now rather than part way through a suite.  ncdump is required:
-# it is the fallback for every netcdf file this cannot byte-compare.
-if ( "${ncdump}" == "" ) then
-  echo "${0}: ERROR ncdump not found."
-  echo "  It is needed for netcdf4/hdf5 history and for any classic file"
-  echo "  without a creation stamp.  Load the netcdf module, or put"
-  echo "  nc-config on PATH so the prefix can be found."
-  exit 4
-endif
-
 # h5diff is only useful here if it can be told to ignore the two
 # timestamp attributes, which every pair of runs differs in.  That is
 # --exclude-attribute, added in hdf5 1.12.  Probe once rather than per
@@ -93,15 +83,6 @@ if ( "${h5diff}" != "" ) then
   else
     set h5diff = ""
   endif
-endif
-
-if ( "${h5diff}" == "" ) then
-  echo "${0}: ERROR h5diff with --exclude-attribute not found."
-  echo "  hdf5 history carries two timestamp attributes that differ between"
-  echo "  any two runs, so the comparison needs --exclude-attribute, added"
-  echo "  in hdf5 1.12.  Load a newer hdf5 module, or put h5cc on PATH so"
-  echo "  the prefix can be found."
-  exit 4
 endif
 
 # --- build the list of pairs to compare -------------------------------
@@ -156,6 +137,42 @@ unset nonomatch
 if ( $#test_files == 0 ) then
   echo "no history files found"
   exit 2
+endif
+
+# Which tools are needed depends on what was found, not on what the machine
+# has.  Binary history is compared with cmp and needs neither, so a binary
+# run must not be stopped by a missing netcdf tool.  Decide here, once the
+# file list is known but before any comparison, so a suite still aborts up
+# front rather than part way through.
+
+set need_nc = 0
+set need_h5 = 0
+set i = 1
+while ( $i <= $#test_files )
+  set scanf = $test_files[$i]
+  if ( "${scanf:e}" == "nc" ) then
+    set need_nc = 1
+    set magic = `head -c4 ${scanf} | od -An -tx1 | tr -d ' '`
+    if ( "${magic}" == "89484446" ) set need_h5 = 1
+  endif
+  @ i = $i + 1
+end
+
+if ( ${need_nc} == 1 && "${ncdump}" == "" ) then
+  echo "${0}: ERROR ncdump not found, and netcdf history was found."
+  echo "  It is needed for netcdf4/hdf5 history and for any classic file"
+  echo "  without a creation stamp.  Load the netcdf module, or put"
+  echo "  nc-config on PATH so the prefix can be found."
+  exit 4
+endif
+
+if ( ${need_h5} == 1 && "${h5diff}" == "" ) then
+  echo "${0}: ERROR h5diff with --exclude-attribute not found, and hdf5"
+  echo "  history was found.  Those files carry two timestamp attributes"
+  echo "  that differ between any two runs, so the comparison needs"
+  echo "  --exclude-attribute, added in hdf5 1.12.  Load a newer hdf5"
+  echo "  module, or put h5cc on PATH so the prefix can be found."
+  exit 4
 endif
 
 # --- compare ----------------------------------------------------------
