@@ -49,10 +49,11 @@ endif
 # written, but it is not always on PATH.  nc-config knows the prefix.
 # The lookup is delegated to sh, which has command -v; csh does not.
 #
-# h5diff is optional.  netcdf4 history is HDF5 underneath and has to be
-# compared by content rather than by bytes; h5diff does that natively,
-# where ncdump has to render the whole file as text first.  Without
-# h5diff those files still compare correctly, just slowly.
+# h5diff is required too.  netcdf4 history is HDF5 underneath and has to
+# be compared by content rather than by bytes; h5diff does that natively,
+# where ncdump has to render the whole file as text first.  ncdump alone
+# is correct but an order of magnitude slower, and a suite that quietly
+# took that path would look like it passed in its own good time.
 
 set ncdump = `sh -c 'command -v ncdump 2>/dev/null'`
 if ( "${ncdump}" == "" ) then
@@ -77,7 +78,7 @@ if ( "${ncdump}" == "" ) then
   echo "  It is needed for netcdf4/hdf5 history and for any classic file"
   echo "  without a creation stamp.  Load the netcdf module, or put"
   echo "  nc-config on PATH so the prefix can be found."
-  exit 3
+  exit 4
 endif
 
 # h5diff is only useful here if it can be told to ignore the two
@@ -95,8 +96,12 @@ if ( "${h5diff}" != "" ) then
 endif
 
 if ( "${h5diff}" == "" ) then
-  echo "${0}: note - no h5diff with --exclude-attribute, hdf5 files use ncdump"
-  echo "  (correct, but slow).  Load a newer hdf5 module to speed those up."
+  echo "${0}: ERROR h5diff with --exclude-attribute not found."
+  echo "  hdf5 history carries two timestamp attributes that differ between"
+  echo "  any two runs, so the comparison needs --exclude-attribute, added"
+  echo "  in hdf5 1.12.  Load a newer hdf5 module, or put h5cc on PATH so"
+  echo "  the prefix can be found."
+  exit 4
 endif
 
 # --- build the list of pairs to compare -------------------------------
@@ -216,17 +221,12 @@ while ( $n <= $#test_files )
           set anchor = `grep -abo 'This dataset was created on' ${base_data} | head -1 | cut -d: -f1`
           if ( "${anchor}" == "" ) then
             # no stamp to allow for; fall back to the slow comparison
-            if ( "${ncdump}" == "" ) then
-              set failure = 3
-              echo "NO NCDUMP  cannot compare netcdf; load the netcdf module"
-            else
-              set ckb = `${ncdump} ${base_data} | grep -v ':history =' | grep -v ':date_created =' | cksum`
-              set ckt = `${ncdump} ${test_data} | grep -v ':history =' | grep -v ':date_created =' | cksum`
-              if ( "${ckb}" != "${ckt}" ) then
-                set failure = 1
-                @ ndiff = ${ndiff} + 1
-                echo "FAIL  ${test_data}"
-              endif
+            set ckb = `${ncdump} ${base_data} | grep -v ':history =' | grep -v ':date_created =' | cksum`
+            set ckt = `${ncdump} ${test_data} | grep -v ':history =' | grep -v ':date_created =' | cksum`
+            if ( "${ckb}" != "${ckt}" ) then
+              set failure = 1
+              @ ndiff = ${ndiff} + 1
+              echo "FAIL  ${test_data}"
             endif
           else
             # the window must cover the two stamps and nothing else.  The
